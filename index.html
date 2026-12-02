@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Science Quiz Game - Leaderboard & Classroom</title>
+    <title>Quiz Game - 5 Series per Category</title>
     <style>
         * {
             box-sizing: border-box;
@@ -86,6 +86,12 @@
             color: #1e1e2f;
             border-color: #00ffcc;
         }
+        .btn:disabled {
+            background-color: #2a2a38;
+            border-color: #333344;
+            color: #666677;
+            cursor: not-allowed;
+        }
         .btn-green {
             background-color: #4CAF50;
             border-color: #4CAF50;
@@ -94,6 +100,17 @@
         .btn-green:hover {
             background-color: #45a049;
             color: white;
+        }
+        .btn-cat {
+            background-color: #1976D2;
+            border-color: #2196F3;
+            max-width: 400px;
+            font-size: 18px;
+            margin: 15px auto;
+        }
+        .btn-cat:hover {
+            background-color: #2196F3;
+            border-color: #00ffcc;
         }
         .btn-teacher {
             background-color: #9c27b0;
@@ -104,6 +121,18 @@
         .btn-teacher:hover {
             background-color: #7b1fa2;
             color: white;
+        }
+        .btn-leaderboard {
+            background-color: #1a237e;
+            border-color: #3f51b5;
+            color: white;
+            max-width: 350px;
+            margin: 10px auto;
+        }
+        .btn-leaderboard:hover {
+            background-color: #283593;
+            border-color: #00ffcc;
+            color: #00ffcc;
         }
         .btn-lifeline {
             background-color: #ff9900;
@@ -186,15 +215,27 @@
             margin: 20px auto;
             border: 2px dashed #00ffcc;
         }
-        .leaderboard-box {
-            background: #2a2a40;
-            padding: 12px 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            border: 1px solid #00ffcc;
+        .popup-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
         }
-        #categories-list {
-            max-height: 320px;
+        .popup-content {
+            background: #252538;
+            padding: 30px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 450px;
+            border: 2px solid #00ffcc;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,255,204,0.3);
+        }
+        #menu-list {
+            max-height: 350px;
             overflow-y: auto;
             padding-right: 5px;
         }
@@ -247,29 +288,61 @@
         <div id="teacher-student-list" style="margin-top: 15px; text-align: left; max-height: 250px; overflow-y: auto;"></div>
     </div>
 
-    <!-- MENU SERII I LEADERBOARD -->
-    <div id="screen-menu" class="hidden">
+    <!-- EKRAN WYBORU KATEGORII GŁÓWNEJ -->
+    <div id="screen-categories" class="hidden">
         <button class="btn-logout" onclick="logout()">Log out</button>
-        <h1>🌟 CHOOSE SERIES (25 x 10 Questions) 🌟</h1>
+        <h1>📚 CHOOSE SUBJECT</h1>
         <div id="player-display" class="player-info"></div>
 
-        <!-- LEADERBOARD BOX -->
-        <div class="leaderboard-box">
-            <h3 style="color: #ffcc00; margin-bottom: 8px; font-size: 16px;">🏆 Classroom Leaderboard (Top Players)</h3>
-            <div id="leaderboard-list" style="text-align: left; font-size: 13px;"></div>
-        </div>
+        <button id="lb-btn" class="btn btn-leaderboard hidden" onclick="openLeaderboardModal()">🏆 View Classroom Leaderboard</button>
 
-        <div id="categories-list"></div>
+        <div style="margin-top: 25px;">
+            <button class="btn btn-cat" onclick="selectMainCategory('Science')">🔬 Science (50 Questions / 5 Series)</button>
+            <button class="btn btn-cat" onclick="selectMainCategory('Mathematics')">📐 Mathematics (Topics)</button>
+        </div>
+    </div>
+
+    <!-- EKRAN WYBORU PODKATEGORII MATEMATYCZNYCH -->
+    <div id="screen-math-topics" class="hidden">
+        <button class="btn-back" onclick="showCategories()">⬅ Back to Subjects</button>
+        <h1>📐 MATHEMATICS TOPICS</h1>
+        <div class="subtitle">Each topic has 50 questions (5 series x 10 Qs)</div>
+        <div style="max-height: 350px; overflow-y: auto;">
+            <button class="btn" onclick="selectMathTopic('Addition')">➕ Addition</button>
+            <button class="btn" onclick="selectMathTopic('Subtraction')">➖ Subtraction</button>
+            <button class="btn" onclick="selectMathTopic('Multiplication')">✖️ Multiplication</button>
+            <button class="btn" onclick="selectMathTopic('Division')">➗ Division</button>
+            <button class="btn" onclick="selectMathTopic('Exponents & Roots')">⚡ Exponents & Roots</button>
+            <button class="btn" onclick="selectMathTopic('Percentages')">📊 Percentages</button>
+            <button class="btn" onclick="selectMathTopic('Geometry')">📐 Geometry (No Drawing)</button>
+        </div>
+    </div>
+
+    <!-- EKRAN WYBORU SERII (PO KOLEI 1, 2, 3, 4, 5) -->
+    <div id="screen-menu" class="hidden">
+        <button class="btn-back" onclick="backToSubjectsOrTopics()">⬅ Back</button>
+        <h1 id="menu-title"></h1>
+        <div id="menu-subtitle" class="subtitle">Complete series sequentially (10/10 required to unlock next)</div>
+        <div id="menu-list"></div>
+    </div>
+
+    <!-- OKIENKO MODAL RANKINGU -->
+    <div id="lb-modal" class="popup-overlay hidden">
+        <div class="popup-content">
+            <h2 style="color: #ffcc00; margin-bottom: 15px;">🏆 Classroom Leaderboard</h2>
+            <div id="leaderboard-list" style="text-align: left; max-height: 250px; overflow-y: auto; margin-bottom: 20px;"></div>
+            <button class="btn btn-green" onclick="closeLeaderboardModal()">Close</button>
+        </div>
     </div>
 
     <!-- EKRAN QUIZU -->
     <div id="screen-quiz" class="hidden">
-        <button class="btn-back" onclick="showMenu()">⬅ Back to Series</button>
-        <h2 id="quiz-category-title"></h2>
+        <button class="btn-back" onclick="backToSeriesMenu()">⬅ Back</button>
+        <h2 id="quiz-title"></h2>
         <div id="quiz-progress" class="subtitle"></div>
         
         <div>
-            <button id="lifeline-btn" class="btn btn-lifeline" onclick="useLifeline()">💡 Lifeline 50/50 (1 per series)</button>
+            <button id="lifeline-btn" class="btn btn-lifeline" onclick="useLifeline()">💡 Lifeline 50/50</button>
         </div>
 
         <div id="quiz-question" class="question-text"></div>
@@ -278,14 +351,383 @@
 
     <!-- EKRAN KOŃCOWY -->
     <div id="screen-result" class="hidden">
-        <h1>🎉 SERIES COMPLETED! 🎉</h1>
+        <h1 id="result-title">🎉 COMPLETED! 🎉</h1>
         <p id="final-score" style="font-size: 22px; margin: 25px 0;"></p>
-        <button class="btn btn-green" onclick="showMenu()">Back to Series</button>
+        <button class="btn btn-green" onclick="backToSeriesMenu()">Back to Series</button>
     </div>
 </div>
 
 <script>
-    const ALL_QUESTIONS = [
+    // Sztywno zdefiniowane bazy pytań (dokładnie po 50 pytań na kategorię)
+    const MATH_TOPICS = {
+        "Addition": [
+            { q: "1. What is 7 + 8?", opts: ["A. 13", "B. 14", "C. 15", "D. 16"], ans: 2 },
+            { q: "2. What is 15 + 27?", opts: ["A. 42", "B. 40", "C. 45", "D. 39"], ans: 0 },
+            { q: "3. What is 25 + 35?", opts: ["A. 50", "B. 55", "C. 60", "D. 65"], ans: 2 },
+            { q: "4. What is 148 + 253?", opts: ["A. 391", "B. 401", "C. 411", "D. 421"], ans: 1 },
+            { q: "5. What is 99 + 101?", opts: ["A. 190", "B. 200", "C. 210", "D. 220"], ans: 1 },
+            { q: "6. What is 560 + 340?", opts: ["A. 800", "B. 900", "C. 950", "D. 1000"], ans: 1 },
+            { q: "7. What is 1234 + 4321?", opts: ["A. 5455", "B. 5555", "C. 5655", "D. 5755"], ans: 1 },
+            { q: "8. What is 8 + 17 + 25?", opts: ["A. 40", "B. 45", "C. 50", "D. 55"], ans: 2 },
+            { q: "9. What is 505 + 404?", opts: ["A. 909", "B. 919", "C. 999", "D. 899"], ans: 0 },
+            { q: "10. What is 77 + 33 + 11?", opts: ["A. 111", "B. 121", "C. 131", "D. 141"], ans: 1 },
+            { q: "11. What is 450 + 550?", opts: ["A. 900", "B. 1000", "C. 1100", "D. 1200"], ans: 1 },
+            { q: "12. What is 1500 + 2500?", opts: ["A. 3000", "B. 3500", "C. 4000", "D. 4500"], ans: 2 },
+            { q: "13. What is 12 + 13 + 14?", opts: ["A. 37", "B. 38", "C. 39", "D. 40"], ans: 2 },
+            { q: "14. What is 33 + 66?", opts: ["A. 99", "B. 100", "C. 98", "D. 101"], ans: 0 },
+            { q: "15. What is 45 + 55?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "16. What is 210 + 390?", opts: ["A. 500", "B. 600", "C. 700", "D. 550"], ans: 1 },
+            { q: "17. What is 88 + 12?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "18. What is 125 + 125?", opts: ["A. 240", "B. 250", "C. 260", "D. 270"], ans: 1 },
+            { q: "19. What is 333 + 667?", opts: ["A. 990", "B. 1000", "C. 1010", "D. 950"], ans: 1 },
+            { q: "20. What is 10 + 20 + 30 + 40?", opts: ["A. 90", "B. 100", "C. 110", "D. 120"], ans: 1 },
+            { q: "21. What is 15 + 15?", opts: ["A. 25", "B. 30", "C. 35", "D. 40"], ans: 1 },
+            { q: "22. What is 42 + 58?", opts: ["A. 90", "B. 100", "C. 110", "D. 105"], ans: 1 },
+            { q: "23. What is 600 + 400?", opts: ["A. 900", "B. 1000", "C. 1100", "D. 1200"], ans: 1 },
+            { q: "24. What is 75 + 25?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "25. What is 19 + 81?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "26. What is 34 + 66?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "27. What is 52 + 48?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "28. What is 63 + 37?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "29. What is 81 + 19?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "30. What is 27 + 73?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "31. What is 11 + 89?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "32. What is 44 + 56?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "33. What is 91 + 9?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "34. What is 23 + 77?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "35. What is 68 + 32?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "36. What is 14 + 86?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "37. What is 59 + 41?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "38. What is 36 + 64?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "39. What is 78 + 22?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "40. What is 95 + 5?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "41. What is 3 + 97?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "42. What is 85 + 15?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "43. What is 49 + 51?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "44. What is 29 + 71?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "45. What is 67 + 33?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "46. What is 18 + 82?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "47. What is 53 + 47?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "48. What is 31 + 69?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "49. What is 84 + 16?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 },
+            { q: "50. What is 50 + 50?", opts: ["A. 90", "B. 100", "C. 110", "D. 95"], ans: 1 }
+        ],
+        "Subtraction": [
+            { q: "1. What is 12 - 5?", opts: ["A. 6", "B. 7", "C. 8", "D. 9"], ans: 1 },
+            { q: "2. What is 50 - 18?", opts: ["A. 32", "B. 34", "C. 28", "D. 42"], ans: 0 },
+            { q: "3. What is 100 - 45?", opts: ["A. 55", "B. 65", "C. 45", "D. 60"], ans: 0 },
+            { q: "4. What is 300 - 125?", opts: ["A. 175", "B. 185", "C. 165", "D. 195"], ans: 0 },
+            { q: "5. What is 85 - 29?", opts: ["A. 54", "B. 56", "C. 64", "D. 66"], ans: 1 },
+            { q: "6. What is 500 - 175?", opts: ["A. 315", "B. 325", "C. 335", "D. 345"], ans: 1 },
+            { q: "7. What is 1000 - 432?", opts: ["A. 558", "B. 568", "C. 578", "D. 588"], ans: 1 },
+            { q: "8. What is 72 - 38?", opts: ["A. 34", "B. 44", "C. 24", "D. 36"], ans: 0 },
+            { q: "9. What is 450 - 190?", opts: ["A. 240", "B. 250", "C. 260", "D. 270"], ans: 2 },
+            { q: "10. What is 89 - 45?", opts: ["A. 34", "B. 44", "C. 54", "D. 42"], ans: 1 },
+            { q: "11. What is 300 - 111?", opts: ["A. 189", "B. 199", "C. 209", "D. 179"], ans: 0 },
+            { q: "12. What is 650 - 275?", opts: ["A. 365", "B. 375", "C. 385", "D. 395"], ans: 1 },
+            { q: "13. What is 1200 - 850?", opts: ["A. 350", "B. 450", "C. 550", "D. 250"], ans: 0 },
+            { q: "14. What is 5000 - 1234?", opts: ["A. 3666", "B. 3766", "C. 3866", "D. 3966"], ans: 1 },
+            { q: "15. What is 90 - 45?", opts: ["A. 45", "B. 55", "C. 40", "D. 50"], ans: 0 },
+            { q: "16. What is 200 - 75?", opts: ["A. 115", "B. 125", "C. 135", "D. 145"], ans: 1 },
+            { q: "17. What is 80 - 33?", opts: ["A. 47", "B. 57", "C. 37", "D. 53"], ans: 0 },
+            { q: "18. What is 150 - 60?", opts: ["A. 80", "B. 90", "C. 100", "D. 70"], ans: 1 },
+            { q: "19. What is 400 - 150?", opts: ["A. 200", "B. 250", "C. 300", "D. 350"], ans: 1 },
+            { q: "20. What is 60 - 24?", opts: ["A. 36", "B. 46", "C. 26", "D. 34"], ans: 0 },
+            { q: "21. What is 100 - 13?", opts: ["A. 87", "B. 77", "C. 97", "D. 83"], ans: 0 },
+            { q: "22. What is 250 - 120?", opts: ["A. 120", "B. 130", "C. 140", "D. 150"], ans: 1 },
+            { q: "23. What is 75 - 25?", opts: ["A. 40", "B. 50", "C. 60", "D. 45"], ans: 1 },
+            { q: "24. What is 350 - 170?", opts: ["A. 170", "B. 180", "C. 190", "D. 160"], ans: 1 },
+            { q: "25. What is 500 - 250?", opts: ["A. 200", "B. 250", "C. 300", "D. 150"], ans: 1 },
+            { q: "26. What is 99 - 33?", opts: ["A. 56", "B. 66", "C. 76", "D. 46"], ans: 1 },
+            { q: "27. What is 40 - 15?", opts: ["A. 25", "B. 35", "C. 20", "D. 30"], ans: 0 },
+            { q: "28. What is 180 - 90?", opts: ["A. 80", "B. 90", "C. 100", "D. 70"], ans: 1 },
+            { q: "29. What is 500 - 120?", opts: ["A. 380", "B. 390", "C. 370", "D. 400"], ans: 0 },
+            { q: "30. What is 1000 - 500?", opts: ["A. 400", "B. 500", "C. 600", "D. 450"], ans: 1 },
+            { q: "31. What is 30 - 12?", opts: ["A. 18", "B. 16", "C. 14", "D. 22"], ans: 0 },
+            { q: "32. What is 70 - 28?", opts: ["A. 42", "B. 44", "C. 38", "D. 40"], ans: 0 },
+            { q: "33. What is 120 - 45?", opts: ["A. 75", "B. 65", "C. 85", "D. 70"], ans: 0 },
+            { q: "34. What is 900 - 300?", opts: ["A. 500", "B. 600", "C. 700", "D. 550"], ans: 1 },
+            { q: "35. What is 45 - 19?", opts: ["A. 26", "B. 24", "C. 28", "D. 22"], ans: 0 },
+            { q: "36. What is 220 - 110?", opts: ["A. 100", "B. 110", "C. 120", "D. 90"], ans: 1 },
+            { q: "37. What is 88 - 44?", opts: ["A. 44", "B. 34", "C. 54", "D. 40"], ans: 0 },
+            { q: "38. What is 500 - 333?", opts: ["A. 167", "B. 177", "C. 157", "D. 187"], ans: 0 },
+            { q: "39. What is 160 - 80?", opts: ["A. 70", "B. 80", "C. 90", "D. 60"], ans: 1 },
+            { q: "40. What is 750 - 250?", opts: ["A. 400", "B. 500", "C. 600", "D. 450"], ans: 1 },
+            { q: "41. What is 50 - 25?", opts: ["A. 20", "B. 25", "C. 30", "D. 15"], ans: 1 },
+            { q: "42. What is 111 - 55?", opts: ["A. 56", "B. 66", "C. 46", "D. 54"], ans: 0 },
+            { q: "43. What is 800 - 400?", opts: ["A. 300", "B. 400", "C. 500", "D. 350"], ans: 1 },
+            { q: "44. What is 33 - 11?", opts: ["A. 22", "B. 20", "C. 24", "D. 18"], ans: 0 },
+            { q: "45. What is 200 - 100?", opts: ["A. 100", "B. 120", "C. 80", "D. 90"], ans: 0 },
+            { q: "46. What is 95 - 45?", opts: ["A. 40", "B. 50", "C. 60", "D. 45"], ans: 1 },
+            { q: "47. What is 600 - 200?", opts: ["A. 300", "B. 400", "C. 500", "D. 350"], ans: 1 },
+            { q: "48. What is 140 - 70?", opts: ["A. 60", "B. 70", "C. 80", "D. 65"], ans: 1 },
+            { q: "49. What is 55 - 22?", opts: ["A. 33", "B. 35", "C. 31", "D. 37"], ans: 0 },
+            { q: "50. What is 100 - 50?", opts: ["A. 40", "B. 50", "C. 60", "D. 45"], ans: 1 }
+        ],
+        "Multiplication": [
+            { q: "1. What is 6 x 6?", opts: ["A. 30", "B. 36", "C. 42", "D. 48"], ans: 1 },
+            { q: "2. What is 9 x 8?", opts: ["A. 64", "B. 72", "C. 81", "D. 63"], ans: 1 },
+            { q: "3. What is 11 x 11?", opts: ["A. 111", "B. 121", "C. 131", "D. 141"], ans: 1 },
+            { q: "4. What is 14 x 3?", opts: ["A. 38", "B. 40", "C. 42", "D. 44"], ans: 2 },
+            { q: "5. What is 12 x 12?", opts: ["A. 134", "B. 144", "C. 154", "D. 164"], ans: 1 },
+            { q: "6. What is 15 x 6?", opts: ["A. 80", "B. 90", "C. 100", "D. 110"], ans: 1 },
+            { q: "7. What is 25 x 4?", opts: ["A. 75", "B. 100", "C. 125", "D. 150"], ans: 1 },
+            { q: "8. What is 8 x 14?", opts: ["A. 102", "B. 112", "C. 122", "D. 132"], ans: 1 },
+            { q: "9. What is 19 x 3?", opts: ["A. 47", "B. 57", "C. 67", "D. 77"], ans: 1 },
+            { q: "10. What is 11 x 15?", opts: ["A. 155", "B. 165", "C. 175", "D. 185"], ans: 1 },
+            { q: "11. What is 7 x 13?", opts: ["A. 81", "B. 91", "C. 101", "D. 85"], ans: 1 },
+            { q: "12. What is 50 x 5?", opts: ["A. 200", "B. 250", "C. 300", "D. 350"], ans: 1 },
+            { q: "13. What is 16 x 4?", opts: ["A. 54", "B. 64", "C. 74", "D. 84"], ans: 1 },
+            { q: "14. What is 13 x 13?", opts: ["A. 159", "B. 169", "C. 179", "D. 189"], ans: 1 },
+            { q: "15. What is 5 x 5?", opts: ["A. 20", "B. 25", "C. 30", "D. 35"], ans: 1 },
+            { q: "16. What is 7 x 7?", opts: ["A. 42", "B. 49", "C. 56", "D. 64"], ans: 1 },
+            { q: "17. What is 8 x 8?", opts: ["A. 56", "B. 64", "C. 72", "D. 81"], ans: 1 },
+            { q: "18. What is 4 x 9?", opts: ["A. 32", "B. 36", "C. 40", "D. 28"], ans: 1 },
+            { q: "19. What is 3 x 8?", opts: ["A. 21", "B. 24", "C. 27", "D. 18"], ans: 1 },
+            { q: "20. What is 10 x 10?", opts: ["A. 90", "B. 100", "C. 110", "D. 1000"], ans: 1 },
+            { q: "21. What is 2 x 15?", opts: ["A. 25", "B. 30", "C. 35", "D. 20"], ans: 1 },
+            { q: "22. What is 6 x 7?", opts: ["A. 36", "B. 42", "C. 48", "D. 40"], ans: 1 },
+            { q: "23. What is 5 x 12?", opts: ["A. 50", "B. 60", "C. 55", "D. 65"], ans: 1 },
+            { q: "24. What is 4 x 15?", opts: ["A. 50", "B. 60", "C. 55", "D. 45"], ans: 1 },
+            { q: "25. What is 8 x 5?", opts: ["A. 35", "B. 40", "C. 45", "D. 30"], ans: 1 },
+            { q: "26. What is 9 x 9?", opts: ["A. 72", "B. 81", "C. 90", "D. 75"], ans: 1 },
+            { q: "27. What is 3 x 11?", opts: ["A. 30", "B. 33", "C. 36", "D. 29"], ans: 1 },
+            { q: "28. What is 6 x 8?", opts: ["A. 42", "B. 48", "C. 54", "D. 40"], ans: 1 },
+            { q: "29. What is 7 x 8?", opts: ["A. 54", "B. 56", "C. 64", "D. 49"], ans: 1 },
+            { q: "30. What is 4 x 7?", opts: ["A. 24", "B. 28", "C. 32", "D. 25"], ans: 1 },
+            { q: "31. What is 2 x 20?", opts: ["A. 30", "B. 40", "C. 50", "D. 35"], ans: 1 },
+            { q: "32. What is 5 x 11?", opts: ["A. 50", "B. 55", "C. 60", "D. 45"], ans: 1 },
+            { q: "33. What is 9 x 3?", opts: ["A. 24", "B. 27", "C. 30", "D. 25"], ans: 1 },
+            { q: "34. What is 6 x 9?", opts: ["A. 52", "B. 54", "C. 56", "D. 48"], ans: 1 },
+            { q: "35. What is 8 x 6?", opts: ["A. 42", "B. 48", "C. 54", "D. 40"], ans: 1 },
+            { q: "36. What is 7 x 9?", opts: ["A. 61", "B. 63", "C. 65", "D. 56"], ans: 1 },
+            { q: "37. What is 4 x 11?", opts: ["A. 40", "B. 44", "C. 48", "D. 38"], ans: 1 },
+            { q: "38. What is 3 x 12?", opts: ["A. 32", "B. 36", "C. 40", "D. 34"], ans: 1 },
+            { q: "39. What is 5 x 9?", opts: ["A. 40", "B. 45", "C. 50", "D. 35"], ans: 1 },
+            { q: "40. What is 2 x 18?", opts: ["A. 34", "B. 36", "C. 38", "D. 32"], ans: 1 },
+            { q: "41. What is 6 x 4?", opts: ["A. 20", "B. 24", "C. 28", "D. 22"], ans: 1 },
+            { q: "42. What is 7 x 5?", opts: ["A. 30", "B. 35", "C. 40", "D. 25"], ans: 1 },
+            { q: "43. What is 8 x 4?", opts: ["A. 28", "B. 32", "C. 36", "D. 30"], ans: 1 },
+            { q: "44. What is 9 x 4?", opts: ["A. 32", "B. 36", "C. 40", "D. 34"], ans: 1 },
+            { q: "45. What is 3 x 7?", opts: ["A. 18", "B. 21", "C. 24", "D. 19"], ans: 1 },
+            { q: "46. What is 5 x 7?", opts: ["A. 30", "B. 35", "C. 40", "D. 25"], ans: 1 },
+            { q: "47. What is 2 x 25?", opts: ["A. 40", "B. 50", "C. 60", "D. 45"], ans: 1 },
+            { q: "48. What is 4 x 12?", opts: ["A. 44", "B. 48", "C. 52", "D. 40"], ans: 1 },
+            { q: "49. What is 6 x 5?", opts: ["A. 25", "B. 30", "C. 35", "D. 20"], ans: 1 },
+            { q: "50. What is 10 x 5?", opts: ["A. 45", "B. 50", "C. 55", "D. 40"], ans: 1 }
+        ],
+        "Division": [
+            { q: "1. What is 81 / 9?", opts: ["A. 7", "B. 8", "C. 9", "D. 10"], ans: 2 },
+            { q: "2. What is 56 / 7?", opts: ["A. 7", "B. 8", "C. 9", "D. 6"], ans: 1 },
+            { q: "3. What is 100 / 4?", opts: ["A. 20", "B. 25", "C. 30", "D. 50"], ans: 1 },
+            { q: "4. What is 144 / 12?", opts: ["A. 10", "B. 11", "C. 12", "D. 14"], ans: 2 },
+            { q: "5. What is 225 / 15?", opts: ["A. 13", "B. 14", "C. 15", "D. 16"], ans: 2 },
+            { q: "6. What is 810 / 9?", opts: ["A. 80", "B. 90", "C. 100", "D. 110"], ans: 1 },
+            { q: "7. What is 108 / 6?", opts: ["A. 16", "B. 18", "C. 20", "D. 22"], ans: 1 },
+            { q: "8. What is 500 / 25?", opts: ["A. 15", "B. 20", "C. 25", "D. 30"], ans: 1 },
+            { q: "9. What is 96 / 8?", opts: ["A. 10", "B. 11", "C. 12", "D. 14"], ans: 2 },
+            { q: "10. What is 350 / 7?", opts: ["A. 40", "B. 50", "C. 60", "D. 70"], ans: 1 },
+            { q: "11. What is 72 / 4?", opts: ["A. 16", "B. 18", "C. 20", "D. 22"], ans: 1 },
+            { q: "12. What is 1000 / 8?", opts: ["A. 100", "B. 125", "C. 150", "D. 200"], ans: 1 },
+            { q: "13. What is 625 / 25?", opts: ["A. 15", "B. 20", "C. 25", "D. 30"], ans: 2 },
+            { q: "14. What is 50 / 5?", opts: ["A. 8", "B. 10", "C. 12", "D. 15"], ans: 1 },
+            { q: "15. What is 36 / 6?", opts: ["A. 5", "B. 6", "C. 7", "D. 8"], ans: 1 },
+            { q: "16. What is 48 / 8?", opts: ["A. 5", "B. 6", "C. 7", "D. 8"], ans: 1 },
+            { q: "17. What is 64 / 8?", opts: ["A. 6", "B. 7", "C. 8", "D. 9"], ans: 2 },
+            { q: "18. What is 90 / 9?", opts: ["A. 8", "B. 9", "C. 10", "D. 11"], ans: 2 },
+            { q: "19. What is 42 / 7?", opts: ["A. 5", "B. 6", "C. 7", "D. 8"], ans: 1 },
+            { q: "20. What is 30 / 5?", opts: ["A. 5", "B. 6", "C. 7", "D. 8"], ans: 1 },
+            { q: "21. What is 24 / 4?", opts: ["A. 5", "B. 6", "C. 7", "D. 8"], ans: 1 },
+            { q: "22. What is 18 / 3?", opts: ["A. 5", "B. 6", "C. 7", "D. 8"], ans: 1 },
+            { q: "23. What is 16 / 2?", opts: ["A. 6", "B. 7", "C. 8", "D. 9"], ans: 2 },
+            { q: "24. What is 20 / 5?", opts: ["A. 3", "B. 4", "C. 5", "D. 6"], ans: 1 },
+            { q: "25. What is 40 / 8?", opts: ["A. 4", "B. 5", "C. 6", "D. 7"], ans: 1 },
+            { q: "26. What is 60 / 10?", opts: ["A. 5", "B. 6", "C. 7", "D. 8"], ans: 1 },
+            { q: "27. What is 75 / 5?", opts: ["A. 13", "B. 14", "C. 15", "D. 16"], ans: 2 },
+            { q: "28. What is 88 / 11?", opts: ["A. 7", "B. 8", "C. 9", "D. 10"], ans: 1 },
+            { q: "29. What is 63 / 9?", opts: ["A. 6", "B. 7", "C. 8", "D. 9"], ans: 1 },
+            { q: "30. What is 54 / 6?", opts: ["A. 8", "B. 9", "C. 7", "D. 6"], ans: 1 },
+            { q: "31. What is 45 / 5?", opts: ["A. 8", "B. 9", "C. 7", "D. 6"], ans: 1 },
+            { q: "32. What is 27 / 3?", opts: ["A. 8", "B. 9", "C. 7", "D. 6"], ans: 1 },
+            { q: "33. What is 32 / 4?", opts: ["A. 7", "B. 8", "C. 9", "D. 6"], ans: 1 },
+            { q: "34. What is 49 / 7?", opts: ["A. 6", "B. 7", "C. 8", "D. 9"], ans: 1 },
+            { q: "35. What is 12 / 3?", opts: ["A. 3", "B. 4", "C. 5", "D. 6"], ans: 1 },
+            { q: "36. What is 15 / 3?", opts: ["A. 4", "B. 5", "C. 6", "D. 7"], ans: 1 },
+            { q: "37. What is 21 / 3?", opts: ["A. 6", "B. 7", "C. 8", "D. 9"], ans: 1 },
+            { q: "38. What is 35 / 5?", opts: ["A. 6", "B. 7", "C. 8", "D. 9"], ans: 1 },
+            { q: "39. What is 28 / 4?", opts: ["A. 6", "B. 7", "C. 8", "D. 9"], ans: 1 },
+            { q: "40. What is 33 / 3?", opts: ["A. 10", "B. 11", "C. 12", "D. 9"], ans: 1 },
+            { q: "41. What is 44 / 4?", opts: ["A. 10", "B. 11", "C. 12", "D. 9"], ans: 1 },
+            { q: "42. What is 55 / 5?", opts: ["A. 10", "B. 11", "C. 12", "D. 9"], ans: 1 },
+            { q: "43. What is 66 / 6?", opts: ["A. 10", "B. 11", "C. 12", "D. 9"], ans: 1 },
+            { q: "44. What is 77 / 7?", opts: ["A. 10", "B. 11", "C. 12", "D. 9"], ans: 1 },
+            { q: "45. What is 99 / 9?", opts: ["A. 10", "B. 11", "C. 12", "D. 9"], ans: 1 },
+            { q: "46. What is 110 / 10?", opts: ["A. 10", "B. 11", "C. 12", "D. 9"], ans: 1 },
+            { q: "47. What is 120 / 10?", opts: ["A. 10", "B. 11", "C. 12", "D. 9"], ans: 2 },
+            { q: "48. What is 150 / 10?", opts: ["A. 13", "B. 14", "C. 15", "D. 16"], ans: 2 },
+            { q: "49. What is 200 / 10?", opts: ["A. 15", "B. 20", "C. 25", "D. 30"], ans: 1 },
+            { q: "50. What is 500 / 10?", opts: ["A. 40", "B. 50", "C. 60", "D. 45"], ans: 1 }
+        ],
+        "Exponents & Roots": [
+            { q: "1. What is 8 squared ($8^2$)?", opts: ["A. 16", "B. 54", "C. 64", "D. 72"], ans: 2 },
+            { q: "2. What is the square root of 144?", opts: ["A. 10", "B. 11", "C. 12", "D. 14"], ans: 2 },
+            { q: "3. What is 3 cubed ($3^3$)?", opts: ["A. 9", "B. 18", "C. 27", "D. 81"], ans: 2 },
+            { q: "4. What is 2 to the power of 4 ($2^4$)?", opts: ["A. 8", "B. 12", "C. 16", "D. 32"], ans: 2 },
+            { q: "5. What is 2 to the power of 5 ($2^5$)?", opts: ["A. 16", "B. 32", "C. 64", "D. 128"], ans: 1 },
+            { q: "6. What is the square root of 196?", opts: ["A. 12", "B. 13", "C. 14", "D. 15"], ans: 2 },
+            { q: "7. What is 5 cubed ($5^3$)?", opts: ["A. 75", "B. 125", "C. 225", "D. 150"], ans: 1 },
+            { q: "8. What is the square root of 225?", opts: ["A. 13", "B. 14", "C. 15", "D. 16"], ans: 2 },
+            { q: "9. What is 3 to the power of 4 ($3^4$)?", opts: ["A. 27", "B. 81", "C. 243", "D. 84"], ans: 1 },
+            { q: "10. What is the square root of 64?", opts: ["A. 6", "B. 7", "C. 8", "D. 9"], ans: 2 },
+            { q: "11. What is 10 squared ($10^2$)?", opts: ["A. 100", "B. 1000", "C. 10", "D. 10000"], ans: 0 },
+            { q: "12. What is the cube root of 8?", opts: ["A. 2", "B. 4", "C. 8", "D. 3"], ans: 0 },
+            { q: "13. What is 4 cubed ($4^3$)?", opts: ["A. 32", "B. 48", "C. 64", "D. 128"], ans: 2 },
+            { q: "14. What is the square root of 400?", opts: ["A. 10", "B. 20", "C. 30", "D. 40"], ans: 1 },
+            { q: "15. What is 2 squared ($2^2$)?", opts: ["A. 2", "B. 4", "C. 6", "D. 8"], ans: 1 },
+            { q: "16. What is 3 squared ($3^2$)?", opts: ["A. 6", "B. 9", "C. 12", "D. 15"], ans: 1 },
+            { q: "17. What is 4 squared ($4^2$)?", opts: ["A. 8", "B. 12", "C. 16", "D. 20"], ans: 2 },
+            { q: "18. What is 5 squared ($5^2$)?", opts: ["A. 15", "B. 20", "C. 25", "D. 30"], ans: 2 },
+            { q: "19. What is 6 squared ($6^2$)?", opts: ["A. 30", "B. 36", "C. 42", "D. 48"], ans: 1 },
+            { q: "20. What is 7 squared ($7^2$)?", opts: ["A. 42", "B. 49", "C. 56", "D. 64"], ans: 1 },
+            { q: "21. What is 9 squared ($9^2$)?", opts: ["A. 72", "B. 81", "C. 90", "D. 75"], ans: 1 },
+            { q: "22. What is the square root of 4?", opts: ["A. 1", "B. 2", "C. 4", "D. 0"], ans: 1 },
+            { q: "23. What is the square root of 9?", opts: ["A. 2", "B. 3", "C. 4", "D. 9"], ans: 1 },
+            { q: "24. What is the square root of 16?", opts: ["A. 2", "B. 3", "C. 4", "D. 8"], ans: 2 },
+            { q: "25. What is the square root of 25?", opts: ["A. 4", "B. 5", "C. 6", "D. 25"], ans: 1 },
+            { q: "26. What is the square root of 36?", opts: ["A. 5", "B. 6", "C. 7", "D. 18"], ans: 1 },
+            { q: "27. What is the square root of 49?", opts: ["A. 6", "B. 7", "C. 8", "D. 14"], ans: 1 },
+            { q: "28. What is the square root of 81?", opts: ["A. 8", "B. 9", "C. 10", "D. 27"], ans: 1 },
+            { q: "29. What is the square root of 100?", opts: ["A. 5", "B. 10", "C. 50", "D. 20"], ans: 1 },
+            { q: "30. What is 1 cubed ($1^3$)?", opts: ["A. 0", "B. 1", "C. 3", "D. 9"], ans: 1 },
+            { q: "31. What is 2 cubed ($2^3$)?", opts: ["A. 6", "B. 8", "C. 9", "D. 4"], ans: 1 },
+            { q: "32. What is the cube root of 27?", opts: ["A. 2", "B. 3", "C. 9", "D. 6"], ans: 1 },
+            { q: "33. What is the cube root of 64?", opts: ["A. 2", "B. 3", "C. 4", "D. 8"], ans: 2 },
+            { q: "34. What is the cube root of 125?", opts: ["A. 3", "B. 4", "C. 5", "D. 25"], ans: 2 },
+            { q: "35. What is 10 to the power of 3 ($10^3$)?", opts: ["A. 100", "B. 1000", "C. 10000", "D. 10"], ans: 1 },
+            { q: "36. What is 10 to the power of 4 ($10^4$)?", opts: ["A. 1000", "B. 10000", "C. 100000", "D. 100"], ans: 1 },
+            { q: "37. What is 5 to the power of 1 ($5^1$)?", opts: ["A. 1", "B. 5", "C. 25", "D. 0"], ans: 1 },
+            { q: "38. What is any non-zero number to the power of 0 ($x^0$)?", opts: ["A. 0", "B. 1", "C. The number itself", "D. Undefined"], ans: 1 },
+            { q: "39. What is the square root of 121?", opts: ["A. 10", "B. 11", "C. 12", "D. 13"], ans: 1 },
+            { q: "40. What is the square root of 169?", opts: ["A. 11", "B. 12", "C. 13", "D. 14"], ans: 2 },
+            { q: "41. What is 11 squared ($11^2$)?", opts: ["A. 111", "B. 121", "C. 131", "D. 141"], ans: 1 },
+            { q: "42. What is 12 squared ($12^2$)?", opts: ["A. 134", "B. 144", "C. 154", "D. 164"], ans: 1 },
+            { q: "43. What is 13 squared ($13^2$)?", opts: ["A. 159", "B. 169", "C. 179", "D. 189"], ans: 1 },
+            { q: "44. What is 14 squared ($14^2$)?", opts: ["A. 186", "B. 196", "C. 206", "D. 176"], ans: 1 },
+            { q: "45. What is 15 squared ($15^2$)?", opts: ["A. 215", "B. 225", "C. 235", "D. 245"], ans: 1 },
+            { q: "46. What is the square root of 256?", opts: ["A. 14", "B. 15", "C. 16", "D. 18"], ans: 2 },
+            { q: "47. What is 16 squared ($16^2$)?", opts: ["A. 246", "B. 256", "C. 266", "D. 276"], ans: 1 },
+            { q: "48. What is the square root of 289?", opts: ["A. 15", "B. 16", "C. 17", "D. 18"], ans: 2 },
+            { q: "49. What is the square root of 324?", opts: ["A. 16", "B. 17", "C. 18", "D. 19"], ans: 2 },
+            { q: "50. What is 20 squared ($20^2$)?", opts: ["A. 200", "B. 400", "C. 2000", "D. 4000"], ans: 1 }
+        ],
+        "Percentages": [
+            { q: "1. What is 15% of 200?", opts: ["A. 20", "B. 25", "C. 30", "D. 35"], ans: 2 },
+            { q: "2. What is 20% of 150?", opts: ["A. 20", "B. 25", "C. 30", "D. 35"], ans: 2 },
+            { q: "3. What is 50% of 340?", opts: ["A. 150", "B. 160", "C. 170", "D. 180"], ans: 2 },
+            { q: "4. What is 10% of 450?", opts: ["A. 35", "B. 45", "C. 55", "D. 65"], ans: 1 },
+            { q: "5. What is 75% of 200?", opts: ["A. 125", "B. 150", "C. 175", "D. 160"], ans: 1 },
+            { q: "6. What is 5% of 80?", opts: ["A. 2", "B. 3", "C. 4", "D. 5"], ans: 2 },
+            { q: "7. What is 25% of 800?", opts: ["A. 150", "B. 200", "C. 250", "D. 300"], ans: 1 },
+            { q: "8. What is 30% of 90?", opts: ["A. 21", "B. 24", "C. 27", "D. 30"], ans: 2 },
+            { q: "9. What is 15% of 60?", opts: ["A. 7", "B. 8", "C. 9", "D. 10"], ans: 2 },
+            { q: "10. What is 200% of 45?", opts: ["A. 45", "B. 90", "C. 135", "D. 180"], ans: 1 },
+            { q: "11. What is 12.5% of 80?", opts: ["A. 5", "B. 10", "C. 15", "D. 20"], ans: 1 },
+            { q: "12. What is 10% of 100?", opts: ["A. 5", "B. 10", "C. 15", "D. 20"], ans: 1 },
+            { q: "13. What is 25% of 100?", opts: ["A. 20", "B. 25", "C. 30", "D. 50"], ans: 1 },
+            { q: "14. What is 50% of 100?", opts: ["A. 25", "B. 50", "C. 75", "D. 100"], ans: 1 },
+            { q: "15. What is 100% of 100?", opts: ["A. 50", "B. 100", "C. 150", "D. 200"], ans: 1 },
+            { q: "16. What is 10% of 50?", opts: ["A. 3", "B. 5", "C. 7", "D. 10"], ans: 1 },
+            { q: "17. What is 20% of 50?", opts: ["A. 5", "B. 10", "C. 15", "D. 20"], ans: 1 },
+            { q: "18. What is 50% of 50?", opts: ["A. 15", "B. 20", "C. 25", "D. 30"], ans: 2 },
+            { q: "19. What is 10% of 200?", opts: ["A. 10", "B. 20", "C. 30", "D. 40"], ans: 1 },
+            { q: "20. What is 25% of 200?", opts: ["A. 40", "B. 50", "C. 60", "D. 75"], ans: 1 },
+            { q: "21. What is 10% of 1000?", opts: ["A. 50", "B. 100", "C. 150", "D. 200"], ans: 1 },
+            { q: "22. What is 25% of 1000?", opts: ["A. 200", "B. 250", "C. 300", "D. 350"], ans: 1 },
+            { q: "23. What is 50% of 1000?", opts: ["A. 400", "B. 500", "C. 600", "D. 450"], ans: 1 },
+            { q: "24. What is 1% of 100?", opts: ["A. 0.1", "B. 1", "C. 10", "D. 100"], ans: 1 },
+            { q: "25. What is 1% of 1000?", opts: ["A. 1", "B. 10", "C. 100", "D. 0.1"], ans: 1 },
+            { q: "26. What is 5% of 200?", opts: ["A. 5", "B. 10", "C. 15", "D. 20"], ans: 1 },
+            { q: "27. What is 10% of 300?", opts: ["A. 20", "B. 30", "C. 40", "D. 50"], ans: 1 },
+            { q: "28. What is 20% of 400?", opts: ["A. 60", "B. 80", "C. 100", "D. 120"], ans: 1 },
+            { q: "29. What is 40% of 50?", opts: ["A. 15", "B. 20", "C. 25", "D. 30"], ans: 1 },
+            { q: "30. What is 60% of 50?", opts: ["A. 25", "B. 30", "C. 35", "D. 40"], ans: 1 },
+            { q: "31. What is 70% of 80?", opts: ["A. 52", "B. 56", "C. 60", "D. 64"], ans: 1 },
+            { q: "32. What is 80% of 90?", opts: ["A. 70", "B. 72", "C. 75", "D. 80"], ans: 1 },
+            { q: "33. What is 90% of 100?", opts: ["A. 80", "B. 90", "C. 95", "D. 85"], ans: 1 },
+            { q: "34. What is 5% of 500?", opts: ["A. 15", "B. 20", "C. 25", "D. 30"], ans: 2 },
+            { q: "35. What is 15% of 100?", opts: ["A. 10", "B. 15", "C. 20", "D. 25"], ans: 1 },
+            { q: "36. What is 35% of 200?", opts: ["A. 60", "B. 70", "C. 80", "D. 90"], ans: 1 },
+            { q: "37. What is 45% of 100?", opts: ["A. 35", "B. 40", "C. 45", "D. 50"], ans: 2 },
+            { q: "38. What is 55% of 200?", opts: ["A. 100", "B. 110", "C. 120", "D. 130"], ans: 1 },
+            { q: "39. What is 65% of 100?", opts: ["A. 55", "B. 60", "C. 65", "D. 70"], ans: 2 },
+            { q: "40. What is 85% of 100?", opts: ["A. 75", "B. 80", "C. 85", "D. 90"], ans: 2 },
+            { q: "41. What fraction is equivalent to 50%?", opts: ["A. 1/4", "B. 1/2", "C. 3/4", "D. 1/3"], ans: 1 },
+            { q: "42. What fraction is equivalent to 25%?", opts: ["A. 1/4", "B. 1/2", "C. 3/4", "D. 1/5"], ans: 0 },
+            { q: "43. What fraction is equivalent to 75%?", opts: ["A. 1/4", "B. 1/2", "C. 3/4", "D. 2/3"], ans: 2 },
+            { q: "44. What fraction is equivalent to 20%?", opts: ["A. 1/5", "B. 1/4", "C. 1/3", "D. 1/2"], ans: 0 },
+            { q: "45. What fraction is equivalent to 10%?", opts: ["A. 1/10", "B. 1/5", "C. 1/2", "D. 1/100"], ans: 0 },
+            { q: "46. What decimal is equivalent to 50%?", opts: ["A. 0.05", "B. 0.5", "C. 5.0", "D. 0.50"], ans: 1 },
+            { q: "47. What decimal is equivalent to 25%?", opts: ["A. 0.25", "B. 2.5", "C. 0.025", "D. 0.2"], ans: 0 },
+            { q: "48. What decimal is equivalent to 75%?", opts: ["A. 0.75", "B. 7.5", "C. 0.075", "D. 0.7"], ans: 0 },
+            { q: "49. What decimal is equivalent to 100%?", opts: ["A. 0.1", "B. 1.0", "C. 10", "D. 0.01"], ans: 1 },
+            { q: "50. What is 10% of 10?", opts: ["A. 0.1", "B. 1", "C. 10", "D. 100"], ans: 1 }
+        ],
+        "Geometry": [
+            { q: "1. What is the sum of interior angles in a triangle?", opts: ["A. 90°", "B. 180°", "C. 270°", "D. 360°"], ans: 1 },
+            { q: "2. What is the area of a rectangle with length 10 and width 5?", opts: ["A. 30", "B. 40", "C. 50", "D. 60"], ans: 2 },
+            { q: "3. What is the perimeter of a square with side length 7?", opts: ["A. 21", "B. 28", "C. 35", "D. 49"], ans: 1 },
+            { q: "4. What is the sum of angles in a quadrilateral (four-sided polygon)?", opts: ["A. 180°", "B. 270°", "C. 360°", "D. 540°"], ans: 2 },
+            { q: "5. What do you call an angle that is greater than 90° and less than 180°?", opts: ["A. Acute", "B. Right", "C. Obtuse", "D. Straight"], ans: 2 },
+            { q: "6. What is the area of a triangle with base 8 and height 5?", opts: ["A. 20", "B. 40", "C. 25", "D. 30"], ans: 0 },
+            { q: "7. How many sides does a hexagon have?", opts: ["A. 5", "B. 6", "C. 7", "D. 8"], ans: 1 },
+            { q: "8. What is the circumference of a circle with radius 5? (Use $\\pi \\approx 3.14$)", opts: ["A. 15.7", "B. 31.4", "C. 78.5", "D. 62.8"], ans: 1 },
+            { q: "9. What do you call a triangle with all three sides of equal length?", opts: ["A. Isosceles", "B. Scalene", "C. Equilateral", "D. Right"], ans: 2 },
+            { q: "10. How many degrees are in a full circle?", opts: ["A. 180°", "B. 270°", "C. 360°", "D. 540°"], ans: 2 },
+            { q: "11. What do you call an angle that measures exactly 90°?", opts: ["A. Acute", "B. Right", "C. Obtuse", "D. Straight"], ans: 1 },
+            { q: "12. What do you call an angle that measures less than 90°?", opts: ["A. Acute", "B. Right", "C. Obtuse", "D. Straight"], ans: 0 },
+            { q: "13. How many sides does a pentagon have?", opts: ["A. 4", "B. 5", "C. 6", "D. 7"], ans: 1 },
+            { q: "14. How many sides does an octagon have?", opts: ["A. 6", "B. 7", "C. 8", "D. 9"], ans: 2 },
+            { q: "15. What is the area of a square with side length 6?", opts: ["A. 24", "B. 36", "C. 12", "D. 18"], ans: 1 },
+            { q: "16. What is the perimeter of a rectangle with length 8 and width 4?", opts: ["A. 12", "B. 24", "C. 32", "D. 16"], ans: 1 },
+            { q: "17. What do you call a triangle with two equal sides?", opts: ["A. Scalene", "B. Isosceles", "C. Equilateral", "D. Right"], ans: 1 },
+            { q: "18. What do you call a triangle with no equal sides?", opts: ["A. Scalene", "B. Isosceles", "C. Equilateral", "D. Right"], ans: 0 },
+            { q: "19. How many degrees is a straight angle?", opts: ["A. 90°", "B. 180°", "C. 270°", "D. 360°"], ans: 1 },
+            { q: "20. What is the area of a circle with radius 3? (Use $\\pi \\approx 3.14$)", opts: ["A. 18.84", "B. 28.26", "C. 9.42", "D. 37.68"], ans: 1 },
+            { q: "21. How many vertices does a cube have?", opts: ["A. 6", "B. 8", "C. 12", "D. 4"], ans: 1 },
+            { q: "22. How many edges does a cube have?", opts: ["A. 8", "B. 10", "C. 12", "D. 6"], ans: 2 },
+            { q: "23. How many faces does a cube have?", opts: ["A. 4", "B. 6", "C. 8", "D. 12"], ans: 1 },
+            { q: "24. What is the volume of a cube with side length 3?", opts: ["A. 9", "B. 18", "C. 27", "D. 81"], ans: 2 },
+            { q: "25. What is the volume of a rectangular prism with length 2, width 3, and height 4?", opts: ["A. 9", "B. 12", "C. 24", "D. 18"], ans: 2 },
+            { q: "26. What do you call lines that never intersect and are always the same distance apart?", opts: ["A. Perpendicular", "B. Parallel", "C. Intersecting", "D. Diagonal"], ans: 1 },
+            { q: "27. What do you call lines that intersect at a 90-degree angle?", opts: ["A. Parallel", "B. Perpendicular", "C. Tangent", "D. Curved"], ans: 1 },
+            { q: "28. What is the name of a polygon with 10 sides?", opts: ["A. Octagon", "B. Nonagon", "C. Decagon", "D. Dodecagon"], ans: 2 },
+            { q: "29. What is the name of a polygon with 7 sides?", opts: ["A. Heptagon", "B. Hexagon", "C. Pentagon", "D. Octagon"], ans: 0 },
+            { q: "30. What is the name of a polygon with 9 sides?", opts: ["A. Octagon", "B. Nonagon", "C. Decagon", "D. Heptagon"], ans: 1 },
+            { q: "31. What is the longest chord of a circle called?", opts: ["A. Radius", "B. Diameter", "C. Circumference", "D. Arc"], ans: 1 },
+            { q: "32. What is a line segment from the center of a circle to any point on its boundary called?", opts: ["A. Diameter", "B. Radius", "C. Chord", "D. Secant"], ans: 1 },
+            { q: "33. How many pairs of parallel sides does a parallelogram have?", opts: ["A. 1", "B. 2", "C. 3", "D. 4"], ans: 1 },
+            { q: "34. Which quadrilateral has four equal sides and four right angles?", opts: ["A. Rectangle", "B. Square", "C. Rhombus", "D. Trapezoid"], ans: 1 },
+            { q: "35. Which quadrilateral has opposite sides equal and four right angles, but adjacent sides are not equal?", opts: ["A. Square", "B. Rectangle", "C. Rhombus", "D. Kite"], ans: 1 },
+            { q: "36. What is the sum of angles in a pentagon?", opts: ["A. 360°", "B. 540°", "C. 720°", "D. 1080°"], ans: 1 },
+            { q: "37. What is the sum of angles in a hexagon?", opts: ["A. 540°", "B. 720°", "C. 1080°", "D. 360°"], ans: 1 },
+            { q: "38. What is the area of a trapezoid with parallel bases 6 and 4, and height 5?", opts: ["A. 25", "B. 50", "C. 30", "D. 20"], ans: 0 },
+            { q: "39. What is the area of a parallelogram with base 10 and height 6?", opts: ["A. 30", "B. 60", "C. 16", "D. 50"], ans: 1 },
+            { q: "40. What is the surface area of a cube with side length 2?", opts: ["A. 16", "B. 24", "C. 8", "D. 12"], ans: 0 },
+            { q: "41. How many dimensions does a point have?", opts: ["A. 0", "B. 1", "C. 2", "D. 3"], ans: 0 },
+            { q: "42. How many dimensions does a line have?", opts: ["A. 0", "B. 1", "C. 2", "D. 3"], ans: 1 },
+            { q: "43. What do you call a 3D shape with a circular base and a single vertex?", opts: ["A. Cylinder", "B. Sphere", "C. Cone", "D. Pyramid"], ans: 2 },
+            { q: "44. What do you call a 3D shape with two parallel circular bases?", opts: ["A. Cone", "B. Cylinder", "C. Sphere", "D. Prism"], ans: 1 },
+            { q: "45. What do you call a perfectly round 3D geometrical object?", opts: ["A. Circle", "B. Sphere", "C. Hemisphere", "D. Oval"], ans: 1 },
+            { q: "46. What is the term for two angles whose sum is 90 degrees?", opts: ["A. Supplementary", "B. Complementary", "C. Vertical", "D. Adjacent"], ans: 1 },
+            { q: "47. What is the term for two angles whose sum is 180 degrees?", opts: ["A. Complementary", "B. Supplementary", "C. Acute", "D. Obtuse"], ans: 1 },
+            { q: "48. What do you call angles that are opposite each other when two lines cross?", opts: ["A. Adjacent", "B. Vertical angles", "C. Complementary", "D. Supplementary"], ans: 1 },
+            { q: "49. What is the Pythagorean theorem formula?", opts: ["A. $a + b = c$", "B. $a^2 + b^2 = c^2$", "C. $a \\times b = c$", "D. $a^2 - b^2 = c^2$"], ans: 1 },
+            { q: "50. In a right-angled triangle, what is the side opposite the right angle called?", opts: ["A. Base", "B. Height", "C. Hypotenuse", "D. Adjacent"], ans: 2 }
+        ]
+    };
+
+    // Sztywna baza pytań z Science (50 pytań)
+    const SCIENCE_QUESTIONS = [
         { q: "1. What process do plants use to produce food using sunlight?", opts: ["A. Respiration", "B. Photosynthesis", "C. Transpiration", "D. Fermentation"], ans: 1 },
         { q: "2. Which gas do humans exhale during breathing?", opts: ["A. Oxygen", "B. Nitrogen", "C. Carbon dioxide", "D. Hydrogen"], ans: 2 },
         { q: "3. What is the largest mammal on Earth?", opts: ["A. African Elephant", "B. Blue Whale", "C. Giraffe", "D. Polar Bear"], ans: 1 },
@@ -335,219 +777,15 @@
         { q: "47. What is the chemical symbol for gold?", opts: ["A. Ag", "B. Au", "C. Pb", "D. Fe"], ans: 1 },
         { q: "48. Which layer of the Earth is directly beneath the crust?", opts: ["A. Inner core", "B. Outer core", "C. Mantle", "D. Atmosphere"], ans: 2 },
         { q: "49. What is the main function of red blood cells?", opts: ["A. Fight disease", "B. Carry oxygen", "C. Clot blood", "D. Digest food"], ans: 1 },
-        { q: "50. Which animal group has feathers?", opts: ["A. Mammals", "B. Reptiles", "C. Birds", "D. Amphibians"], ans: 2 },
-        { q: "51. What is the powerhouse of the cell?", opts: ["A. Nucleus", "B. Mitochondrion", "C. Ribosome", "D. Golgi apparatus"], ans: 1 },
-        { q: "52. What molecule carries genetic instructions in living organisms?", opts: ["A. RNA", "B. DNA", "C. Protein", "D. Lipid"], ans: 1 },
-        { q: "53. What is the pH value of pure water at room temperature?", opts: ["A. 5", "B. 7", "C. 9", "D. 14"], ans: 1 },
-        { q: "54. Which subatomic particle has a negative charge?", opts: ["A. Proton", "B. Neutron", "C. Electron", "D. Positron"], ans: 2 },
-        { q: "55. What is the chemical formula for table salt?", opts: ["A. HCl", "B. NaOH", "C. NaCl", "D. KCl"], ans: 2 },
-        { q: "56. What is the speed of light in a vacuum approximately?", opts: ["A. 300,000 km/s", "B. 150,000 km/s", "C. 3,000 km/s", "D. 30,000 km/s"], ans: 0 },
-        { q: "57. Which chemical element has the symbol 'Fe'?", opts: ["A. Fluorine", "B. Iron", "C. Francium", "D. Fermium"], ans: 1 },
-        { q: "58. Which hormone regulates blood sugar levels in humans?", opts: ["A. Adrenaline", "B. Insulin", "C. Thyroxine", "D. Estrogen"], ans: 1 },
-        { q: "59. What is the unit of electrical resistance?", opts: ["A. Volt", "B. Ampere", "C. Ohm", "D. Watt"], ans: 2 },
-        { q: "60. What is the most abundant gas in Earth's atmosphere?", opts: ["A. Oxygen", "B. Nitrogen", "C. Carbon dioxide", "D. Argon"], ans: 1 },
-        { q: "61. What is the study of weather called?", opts: ["A. Geology", "B. Meteorology", "C. Oceanography", "D. Ecology"], ans: 1 },
-        { q: "62. Which planet rotates on its side?", opts: ["A. Uranus", "B. Neptune", "C. Saturn", "D. Jupiter"], ans: 0 },
-        { q: "63. What vitamin helps with blood clotting?", opts: ["A. Vitamin A", "B. Vitamin C", "C. Vitamin K", "D. Vitamin E"], ans: 2 },
-        { q: "64. What type of charge does a neutron have?", opts: ["A. Positive", "B. Negative", "C. Neutral", "D. Variable"], ans: 2 },
-        { q: "65. Which blood type is known as the universal donor?", opts: ["A. A", "B. B", "C. AB", "D. O negative"], ans: 3 },
-        { q: "66. What gas makes up most of the sun?", opts: ["A. Oxygen", "B. Helium", "C. Hydrogen", "D. Nitrogen"], ans: 2 },
-        { q: "67. Which animal has the longest neck?", opts: ["A. Elephant", "B. Giraffe", "C. Kangaroo", "D. Zebra"], ans: 1 },
-        { q: "68. What is the main structural component of plant cell walls?", opts: ["A. Cellulose", "B. Starch", "C. Glycogen", "D. Chitin"], ans: 0 },
-        { q: "69. Which is the hottest planet in our solar system?", opts: ["A. Mercury", "B. Venus", "C. Mars", "D. Jupiter"], ans: 1 },
-        { q: "70. What instrument is used to measure air pressure?", opts: ["A. Thermometer", "B. Barometer", "C. Anemometer", "D. Hygrometer"], ans: 1 },
-        { q: "71. Which organ in the human body produces bile?", opts: ["A. Pancreas", "B. Liver", "C. Stomach", "D. Kidneys"], ans: 1 },
-        { q: "72. What is the process of water movement through a plant called?", opts: ["A. Transpiration", "B. Respiration", "C. Conduction", "D. Absorption"], ans: 0 },
-        { q: "73. Which element is represented by the symbol 'C'?", opts: ["A. Calcium", "B. Carbon", "C. Chlorine", "D. Copper"], ans: 1 },
-        { q: "74. What is the nearest star to Earth other than the Sun?", opts: ["A. Proxima Centauri", "B. Sirius", "C. Betelgeuse", "D. Alpha Centauri A"], ans: 0 },
-        { q: "75. Which celestial body is a natural satellite of Earth?", opts: ["A. Titan", "B. Moon", "C. Europa", "D. Phobos"], ans: 1 },
-        { q: "76. What is the main function of white blood cells?", opts: ["A. Carry oxygen", "B. Fight infection", "C. Clot blood", "D. Transport nutrients"], ans: 1 },
-        { q: "77. Which gas is responsible for global warming primarily?", opts: ["A. Oxygen", "B. Carbon dioxide", "C. Nitrogen", "D. Hydrogen"], ans: 1 },
-        { q: "78. What is the largest bone in the human body?", opts: ["A. Humerus", "B. Femur", "C. Tibia", "D. Radius"], ans: 1 },
-        { q: "79. Which animal is known as the 'Ship of the Desert'?", opts: ["A. Horse", "B. Camel", "C. Donkey", "D. Elephant"], ans: 1 },
-        { q: "80. What is the chemical symbol for silver?", opts: ["A. Ag", "B. Au", "C. Si", "D. Pt"], ans: 0 },
-        { q: "81. Which layer of the atmosphere contains the ozone layer?", opts: ["A. Troposphere", "B. Stratosphere", "C. Mesosphere", "D. Thermosphere"], ans: 1 },
-        { q: "82. What is the study of earthquakes called?", opts: ["A. Seismology", "B. Volcanology", "C. Meteorology", "D. Paleontology"], ans: 0 },
-        { q: "83. Which vitamin is known as ascorbic acid?", opts: ["A. Vitamin A", "B. Vitamin B", "C. Vitamin C", "D. Vitamin D"], ans: 2 },
-        { q: "84. What force resists motion between two surfaces in contact?", opts: ["A. Gravity", "B. Friction", "C. Magnetism", "D. Tension"], ans: 1 },
-        { q: "85. Which animal group does a toad belong to?", opts: ["A. Amphibian", "B. Reptile", "C. Mammal", "D. Fish"], ans: 0 },
-        { q: "86. What is the center of an atom called?", opts: ["A. Electron cloud", "B. Nucleus", "C. Shell", "D. Orbit"], ans: 1 },
-        { q: "87. Which planet has the most moons?", opts: ["A. Saturn", "B. Jupiter", "C. Uranus", "D. Neptune"], ans: 0 },
-        { q: "88. What is the primary function of roots?", opts: ["A. Make food", "B. Absorb water and minerals", "C. Attract pollinators", "D. Produce seeds"], ans: 1 },
-        { q: "89. Which gas is used in bright advertising signs?", opts: ["A. Neon", "B. Helium", "C. Argon", "D. Xenon"], ans: 0 },
-        { q: "90. What is the medical term for high blood pressure?", opts: ["A. Hypotension", "B. Hypertension", "C. Anemia", "D. Leukemia"], ans: 1 },
-        { q: "91. Which ocean is the smallest?", opts: ["A. Atlantic", "B. Indian", "C. Arctic", "D. Pacific"], ans: 2 },
-        { q: "92. What is the primary gas in Jupiter's atmosphere?", opts: ["A. Helium", "B. Hydrogen", "C. Methane", "D. Ammonia"], ans: 1 },
-        { q: "93. Which insect is known for making honey?", opts: ["A. Wasp", "B. Ant", "C. Bee", "D. Hornet"], ans: 2 },
-        { q: "94. What is the SI unit of force?", opts: ["A. Joule", "B. Newton", "C. Watt", "D. Pascal"], ans: 1 },
-        { q: "95. Which organ detects light in the human body?", opts: ["A. Ear", "B. Eye", "C. Nose", "D. Skin"], ans: 1 },
-        { q: "96. What is the chemical formula for carbon dioxide?", opts: ["A. CO", "B. CO2", "C. C2O", "D. O2C"], ans: 1 },
-        { q: "97. Which animal is the fastest land animal?", opts: ["A. Lion", "B. Cheetah", "C. Pronghorn", "D. Gazelle"], ans: 1 },
-        { q: "98. What do you call a scientist who studies fossils?", opts: ["A. Biologist", "B. Paleontologist", "C. Geologist", "D. Chemist"], ans: 1 },
-        { q: "99. Which planet is famous for its large system of rings?", opts: ["A. Saturn", "B. Mars", "C. Venus", "D. Mercury"], ans: 0 },
-        { q: "100. What is the melting point of ice in Fahrenheit?", opts: ["A. 0°F", "B. 32°F", "C. 100°F", "D. 212°F"], ans: 1 },
-        { q: "101. Which vitamin helps prevent night blindness?", opts: ["A. Vitamin A", "B. Vitamin C", "C. Vitamin D", "D. Vitamin E"], ans: 0 },
-        { q: "102. What is the main gas in natural gas?", opts: ["A. Propane", "B. Methane", "C. Ethane", "D. Butane"], ans: 1 },
-        { q: "103. Which animal has a blue heart?", opts: ["A. Blue Whale", "B. Octopus", "C. Squid", "D. Shark"], ans: 0 },
-        { q: "104. What is the study of birds called?", opts: ["A. Entomology", "B. Ornithology", "C. Herpetology", "D. Ichthyology"], ans: 1 },
-        { q: "105. Which element is essential for strong bones and teeth?", opts: ["A. Iron", "B. Calcium", "C. Sodium", "D. Potassium"], ans: 1 },
-        { q: "106. What is the outer layer of skin called?", opts: ["A. Dermis", "B. Epidermis", "C. Hypodermis", "D. Follicle"], ans: 1 },
-        { q: "107. Which planet has a day longer than its year?", opts: ["A. Venus", "B. Mercury", "C. Mars", "D. Neptune"], ans: 0 },
-        { q: "108. What is the scientific name for humans?", opts: ["A. Homo erectus", "B. Homo sapiens", "C. Australopithecus", "D. Neanderthal"], ans: 1 },
-        { q: "109. Which metal is commonly used in electrical wiring?", opts: ["A. Iron", "B. Copper", "C. Gold", "D. Lead"], ans: 1 },
-        { q: "110. What is the main organ of the respiratory system?", opts: ["A. Heart", "B. Lungs", "C. Trachea", "D. Diaphragm"], ans: 1 },
-        { q: "111. Which animal is known to sleep while standing?", opts: ["A. Horse", "B. Dog", "C. Cat", "D. Bear"], ans: 0 },
-        { q: "112. What is the hardest mineral on the Mohs scale?", opts: ["A. Quartz", "B. Topaz", "C. Corundum", "D. Diamond"], ans: 3 },
-        { q: "113. Which planet is the smallest in our solar system?", opts: ["A. Mercury", "B. Mars", "C. Venus", "D. Pluto"], ans: 0 },
-        { q: "114. What instrument measures temperature?", opts: ["A. Barometer", "B. Thermometer", "C. Hygrometer", "D. Anemometer"], ans: 1 },
-        { q: "115. Which acid is found in human stomachs?", opts: ["A. Sulfuric acid", "B. Hydrochloric acid", "C. Nitric acid", "D. Acetic acid"], ans: 1 },
-        { q: "116. What is the primary pigment used in photosynthesis?", opts: ["A. Carotene", "B. Chlorophyll", "C. Xanthophyll", "D. Anthocyanin"], ans: 1 },
-        { q: "117. Which gas protects life on Earth from harmful ultraviolet radiation?", opts: ["A. Oxygen", "B. Ozone", "C. Hydrogen", "D. Nitrogen"], ans: 1 },
-        { q: "118. What type of eclipse occurs when the Moon passes between Earth and the Sun?", opts: ["A. Lunar eclipse", "B. Solar eclipse", "C. Stellar eclipse", "D. Planetary eclipse"], ans: 1 },
-        { q: "119. Which element has the chemical symbol 'Na'?", opts: ["A. Nitrogen", "B. Sodium", "C. Nickel", "D. Neon"], ans: 1 },
-        { q: "120. What is the study of fungi called?", opts: ["A. Mycology", "B. Virology", "C. Bacteriology", "D. Algology"], ans: 0 },
-        { q: "121. Which planet is known for its Great Red Spot?", opts: ["A. Saturn", "B. Jupiter", "C. Uranus", "D. Neptune"], ans: 1 },
-        { q: "122. What is the unit of frequency?", opts: ["A. Watt", "B. Hertz", "C. Joule", "D. Volt"], ans: 1 },
-        { q: "123. Which mammal can truly fly?", opts: ["A. Flying squirrel", "B. Bat", "C. Lemur", "D. Sugar glider"], ans: 1 },
-        { q: "124. What is the main function of the small intestine?", opts: ["A. Water absorption", "B. Nutrient absorption", "C. Waste storage", "D. Air filtration"], ans: 1 },
-        { q: "125. Which chemical element is liquid at room temperature alongside mercury?", opts: ["A. Bromine", "B. Chlorine", "C. Iodine", "D. Fluorine"], ans: 0 },
-        { q: "126. What is the speed of sound in dry air approximately?", opts: ["A. 343 m/s", "B. 1500 m/s", "C. 300,000 m/s", "D. 30 m/s"], ans: 0 },
-        { q: "127. Which constellation contains the North Star?", opts: ["A. Ursa Major", "B. Ursa Minor", "C. Orion", "D. Cassiopeia"], ans: 1 },
-        { q: "128. What is the most common element in the universe?", opts: ["A. Oxygen", "B. Carbon", "C. Hydrogen", "D. Helium"], ans: 2 },
-        { q: "129. Which insect spreads malaria?", opts: ["A. Housefly", "B. Mosquito", "C. Tick", "D. Flea"], ans: 1 },
-        { q: "130. What is the process of a solid turning directly into a gas called?", opts: ["A. Melting", "B. Sublimation", "C. Evaporation", "D. Condensation"], ans: 1 },
-        { q: "131. Which part of the human brain controls balance?", opts: ["A. Cerebrum", "B. Cerebellum", "C. Brainstem", "D. Thalamus"], ans: 1 },
-        { q: "132. What is the chemical symbol for potassium?", opts: ["A. P", "B. K", "C. Pt", "D. Po"], ans: 1 },
-        { q: "133. Which planet is tilted almost completely on its side?", opts: ["A. Saturn", "B. Uranus", "C. Neptune", "D. Jupiter"], ans: 1 },
-        { q: "134. What is the study of weather and climate called?", opts: ["A. Geology", "B. Meteorology", "C. Astronomy", "D. Ecology"], ans: 1 },
-        { q: "135. Which animal has three hearts?", opts: ["A. Shark", "B. Octopus", "C. Whale", "D. Dolphin"], ans: 1 },
-        { q: "136. What is the main component of glass?", opts: ["A. Plastic", "B. Silica (Sand)", "C. Clay", "D. Limestone"], ans: 1 },
-        { q: "137. Which blood vessels carry oxygen-rich blood away from the heart?", opts: ["A. Veins", "B. Arteries", "C. Capillaries", "D. Venules"], ans: 1 },
-        { q: "138. What is the lightest chemical element?", opts: ["A. Helium", "B. Hydrogen", "C. Lithium", "D. Carbon"], ans: 1 },
-        { q: "139. Which mammal lays eggs?", opts: ["A. Kangaroo", "B. Platypus", "C. Bat", "D. Dolphin"], ans: 1 },
-        { q: "140. What is the unit of electrical potential difference?", opts: ["A. Ampere", "B. Volt", "C. Ohm", "D. Watt"], ans: 1 },
-        { q: "141. Which gas makes soda fizzy?", opts: ["A. Oxygen", "B. Carbon dioxide", "C. Nitrogen", "D. Hydrogen"], ans: 1 },
-        { q: "142. What is the largest internal organ in the human body?", opts: ["A. Heart", "B. Liver", "C. Lungs", "D. Kidneys"], ans: 1 },
-        { q: "143. Which plant part conducts water from roots to leaves?", opts: ["A. Phloem", "B. Xylem", "C. Cortex", "D. Cambium"], ans: 1 },
-        { q: "144. What is the study of animal behavior called?", opts: ["A. Ecology", "B. Ethology", "C. Anatomy", "D. Physiology"], ans: 1 },
-        { q: "145. Which planet has the strongest winds in the solar system?", opts: ["A. Jupiter", "B. Neptune", "C. Saturn", "D. Mars"], ans: 1 },
-        { q: "146. What is the chemical formula for ammonia?", opts: ["A. H2O", "B. NH3", "C. CH4", "D. NaCl"], ans: 1 },
-        { q: "147. Which vitamin is known as niacin?", opts: ["A. Vitamin B3", "B. Vitamin B12", "C. Vitamin C", "D. Vitamin A"], ans: 0 },
-        { q: "148. What is the freezing point of water in Fahrenheit?", opts: ["A. 0°F", "B. 32°F", "C. 100°F", "D. 212°F"], ans: 1 },
-        { q: "149. Which animal is known for building complex dams?", opts: ["A. Beaver", "B. Otter", "C. Muskrat", "D. Platypus"], ans: 0 },
-        { q: "150. What force keeps planets in orbit around the Sun?", opts: ["A. Magnetism", "B. Gravity", "C. Friction", "D. Centrifugal force"], ans: 1 },
-        { q: "151. Which organ helps filter waste from the blood?", opts: ["A. Lungs", "B. Kidneys", "C. Heart", "D. Stomach"], ans: 1 },
-        { q: "152. What is the main gas in Earth's inner core?", opts: ["A. Oxygen", "B. Iron and Nickel", "C. Hydrogen", "D. Nitrogen"], ans: 1 },
-        { q: "153. Which reptile is capable of changing color rapidly?", opts: ["A. Iguana", "B. Chameleon", "C. Gecko", "D. Monitor lizard"], ans: 1 },
-        { q: "154. What is the study of rocks called?", opts: ["A. Mineralogy", "B. Petrology", "C. Geology", "D. Paleontology"], ans: 1 },
-        { q: "155. Which element has the chemical symbol 'Cu'?", opts: ["A. Cobalt", "B. Copper", "C. Carbon", "D. Calcium"], ans: 1 },
-        { q: "156. What is the center of a black hole called?", opts: ["A. Singularity", "B. Event horizon", "C. Accretion disk", "D. Photon sphere"], ans: 0 },
-        { q: "157. Which bird is known for mimicking human speech?", opts: ["A. Pigeon", "B. Parrot", "C. Sparrow", "D. Eagle"], ans: 1 },
-        { q: "158. What is the main component of natural diamonds?", opts: ["A. Silicon", "B. Carbon", "C. Boron", "D. Nitrogen"], ans: 1 },
-        { q: "159. Which planet is often called Earth's twin?", opts: ["A. Mars", "B. Venus", "C. Mercury", "D. Jupiter"], ans: 1 },
-        { q: "160. What is the term for animals active at night?", opts: ["A. Diurnal", "B. Nocturnal", "C. Crepuscular", "D. Matutinal"], ans: 1 },
-        { q: "161. Which vitamin helps absorb calcium?", opts: ["A. Vitamin A", "B. Vitamin C", "C. Vitamin D", "D. Vitamin K"], ans: 2 },
-        { q: "162. What is the main structural protein in hair and nails?", opts: ["A. Collagen", "B. Keratin", "C. Elastin", "D. Fibrin"], ans: 1 },
-        { q: "163. Which ocean is the deepest?", opts: ["A. Atlantic", "B. Indian", "C. Pacific", "D. Arctic"], ans: 2 },
-        { q: "164. What is the SI unit of power?", opts: ["A. Joule", "B. Watt", "C. Newton", "D. Volt"], ans: 1 },
-        { q: "165. Which chemical element has the highest melting point?", opts: ["A. Iron", "B. Tungsten", "C. Platinum", "D. Gold"], ans: 1 },
-        { q: "166. What is the primary function of white blood cells?", opts: ["A. Oxygen transport", "B. Defense against pathogens", "C. Blood clotting", "D. Nutrient delivery"], ans: 1 },
-        { q: "167. Which constellation is known as the Great Bear?", opts: ["A. Orion", "B. Ursa Major", "C. Cassiopeia", "D. Cygnus"], ans: 1 },
-        { q: "168. What is the most reactive group of non-metals?", opts: ["A. Noble gases", "B. Halogens", "C. Alkali metals", "D. Transition metals"], ans: 1 },
-        { q: "169. Which animal has the most powerful bite among land mammals?", opts: ["A. Lion", "B. Hippopotamus", "C. Grizzly bear", "D. Gorilla"], ans: 1 },
-        { q: "170. What is the study of the nervous system called?", opts: ["A. Cardiology", "B. Neurology", "C. Endocrinology", "D. Immunology"], ans: 1 },
-        { q: "171. Which gas is produced during alcoholic fermentation?", opts: ["A. Oxygen", "B. Carbon dioxide", "C. Nitrogen", "D. Hydrogen"], ans: 1 },
-        { q: "172. What is the chemical symbol for lead?", opts: ["A. Pb", "B. Fe", "C. Au", "D. Ag"], ans: 0 },
-        { q: "173. Which planet has the largest volcano in the solar system?", opts: ["A. Earth", "B. Mars", "C. Venus", "D. Io"], ans: 1 },
-        { q: "174. What is the main organic molecule in energy storage for animals?", opts: ["A. Cellulose", "B. Glycogen", "C. Starch", "D. Chitin"], ans: 1 },
-        { q: "175. Which bird lays the largest egg?", opts: ["A. Albatross", "B. Ostrich", "C. Eagle", "D. Emu"], ans: 1 },
-        { q: "176. What is the primary function of red blood cells?", opts: ["A. Clotting", "B. Carrying oxygen", "C. Immunity", "D. Digestion"], ans: 1 },
-        { q: "177. Which chemical element is added to water for dental health?", opts: ["A. Fluorine", "B. Chlorine", "C. Iodine", "D. Bromine"], ans: 0 },
-        { q: "178. What is the speed of light in kilometers per second approximately?", opts: ["A. 300,000", "B. 150,000", "C. 3,000", "D. 30,000"], ans: 0 },
-        { q: "179. Which animal is known for its ability to regenerate limbs?", opts: ["A. Frog", "B. Salamander", "C. Snake", "D. Lizard"], ans: 1 },
-        { q: "180. What is the study of the Earth's atmosphere called?", opts: ["A. Geology", "B. Meteorology", "C. Seismology", "D. Oceanography"], ans: 1 },
-        { q: "181. Which element is represented by symbol 'He'?", opts: ["A. Hydrogen", "B. Helium", "C. Hafnium", "D. Holmium"], ans: 1 },
-        { q: "182. What is the primary cause of ocean tides?", opts: ["A. Wind", "B. Moon's gravity", "C. Earth's rotation", "D. Sun's heat"], ans: 1 },
-        { q: "183. Which mammal has spines for defense?", opts: ["A. Porcupine", "B. Hedgehog", "C. Echidna", "D. All of the above"], ans: 3 },
-        { q: "184. What is the chemical formula for hydrogen peroxide?", opts: ["A. H2O", "B. H2O2", "C. HO2", "D. H3O"], ans: 1 },
-        { q: "185. Which planet is closest in size to Earth?", opts: ["A. Mars", "B. Venus", "C. Mercury", "D. Saturn"], ans: 1 },
-        { q: "186. What is the largest species of shark?", opts: ["A. Great White", "B. Whale Shark", "C. Tiger Shark", "D. Hammerhead"], ans: 1 },
-        { q: "187. What is the term for a solution with a pH greater than 7?", opts: ["A. Acidic", "B. Basic (Alkaline)", "C. Neutral", "D. Saturated"], ans: 1 },
-        { q: "188. Which insect undergoes complete metamorphosis?", opts: ["A. Grasshopper", "B. Butterfly", "C. Dragonfly", "D. Cockroach"], ans: 1 },
-        { q: "189. What is the unit of electrical resistance named after?", opts: ["A. Alessandro Volta", "B. Georg Ohm", "C. André-Marie Ampère", "D. James Watt"], ans: 1 },
-        { q: "190. Which organ in the human body is responsible for producing insulin?", opts: ["A. Liver", "B. Pancreas", "C. Stomach", "D. Spleen"], ans: 1 },
-        { q: "191. What is the main gas in the atmosphere of Venus?", opts: ["A. Oxygen", "B. Carbon dioxide", "C. Nitrogen", "D. Hydrogen"], ans: 1 },
-        { q: "192. Which bird is a flightless bird native to New Zealand?", opts: ["A. Emu", "B. Kiwi", "C. Cassowary", "D. Rhea"], ans: 1 },
-        { q: "193. What is the study of the universe called?", opts: ["A. Astrology", "B. Astronomy", "C. Cosmology", "D. Both B and C"], ans: 3 },
-        { q: "194. Which element is the most abundant in the Earth's crust?", opts: ["A. Silicon", "B. Oxygen", "C. Iron", "D. Aluminum"], ans: 1 },
-        { q: "195. What is the primary function of platelets?", opts: ["A. Fight infection", "B. Blood clotting", "C. Carry oxygen", "D. Produce hormones"], ans: 1 },
-        { q: "196. Which animal has the thickest fur of any mammal?", opts: ["A. Polar Bear", "B. Sea Otter", "C. Arctic Fox", "D. Seal"], ans: 1 },
-        { q: "197. What is the chemical symbol for tin?", opts: ["A. Ti", "B. Sn", "C. St", "D. Tn"], ans: 1 },
-        { q: "198. Which layer of the Earth is liquid?", opts: ["A. Inner core", "B. Outer core", "C. Mantle", "D. Crust"], ans: 1 },
-        { q: "199. What is the process by which a star explodes called?", opts: ["A. Supernova", "B. Nebula", "C. Pulsar", "D. Quasar"], ans: 0 },
-        { q: "200. Which element has the chemical symbol 'Hg'?", opts: ["A. Silver", "B. Mercury", "C. Gold", "D. Lead"], ans: 1 },
-        { q: "201. What is the main source of energy for weather on Earth?", opts: ["A. The Moon", "B. The Sun", "C. Ocean currents", "D. Earth's core"], ans: 1 },
-        { q: "202. Which vitamin is synthesized by skin exposure to UV light?", opts: ["A. Vitamin A", "B. Vitamin C", "C. Vitamin D", "D. Vitamin K"], ans: 2 },
-        { q: "203. What type of animal is a turtle?", opts: ["A. Amphibian", "B. Reptile", "C. Mammal", "D. Fish"], ans: 1 },
-        { q: "204. What is the medical term for low blood sugar?", opts: ["A. Hyperglycemia", "B. Hypoglycemia", "C. Diabetes", "D. Anemia"], ans: 1 },
-        { q: "205. Which gas makes up about 78% of Earth's atmosphere?", opts: ["A. Oxygen", "B. Nitrogen", "C. Carbon dioxide", "D. Argon"], ans: 1 },
-        { q: "206. What is the hardest known synthetic material?", opts: ["A. Boron nitride", "B. Graphene", "C. Carbon nanotube", "D. Moissanite"], ans: 0 },
-        { q: "207. Which planet has a pronounced system of blue rings?", opts: ["A. Jupiter", "B. Saturn", "C. Uranus", "D. Neptune"], ans: 3 },
-        { q: "208. What is the study of insects called?", opts: ["A. Ornithology", "B. Entomology", "C. Herpetology", "D. Arachnology"], ans: 1 },
-        { q: "209. Which chemical element is essential for organic chemistry?", opts: ["A. Nitrogen", "B. Carbon", "C. Oxygen", "D. Hydrogen"], ans: 1 },
-        { q: "210. What is the name of the boundary between tectonic plates?", opts: ["A. Fault", "B. Trench", "C. Ridge", "D. Shield"], ans: 0 },
-        { q: "211. Which animal is known for having a black and white striped coat?", opts: ["A. Tiger", "B. Zebra", "C. Skunk", "D. Badger"], ans: 1 },
-        { q: "212. What is the primary chemical component of natural gas?", opts: ["A. Methane", "B. Propane", "C. Ethane", "D. Butane"], ans: 0 },
-        { q: "213. Which organ system includes the skin, hair, and nails?", opts: ["A. Skeletal", "B. Integumentary", "C. Nervous", "D. Muscular"], ans: 1 },
-        { q: "214. What is the unit of luminous intensity?", opts: ["A. Lumen", "B. Candela", "C. Lux", "D. Watt"], ans: 1 },
-        { q: "215. Which animal is considered the smartest invertebrate?", opts: ["A. Jellyfish", "B. Octopus", "C. Squid", "D. Crab"], ans: 1 },
-        { q: "216. What is the main mineral found in limestone?", opts: ["A. Quartz", "B. Calcite", "C. Feldspar", "D. Gypsum"], ans: 1 },
-        { q: "217. Which planet spins in the opposite direction to most other planets?", opts: ["A. Venus", "B. Mars", "C. Jupiter", "D. Saturn"], ans: 0 },
-        { q: "218. What is the study of blood called?", opts: ["A. Hematology", "B. Cardiology", "C. Immunology", "D. Pathology"], ans: 0 },
-        { q: "219. Which element has the chemical symbol 'Fe'?", opts: ["A. Fluorine", "B. Iron", "C. Francium", "D. Fermium"], ans: 1 },
-        { q: "220. What is the largest species of cat?", opts: ["A. Lion", "B. Tiger", "C. Jaguar", "D. Leopard"], ans: 1 },
-        { q: "221. Which gas is known as laughing gas?", opts: ["A. Carbon monoxide", "B. Nitrous oxide", "C. Sulfur dioxide", "D. Methane"], ans: 1 },
-        { q: "222. What is the main type of bond in table salt?", opts: ["A. Covalent bond", "B. Ionic bond", "C. Metallic bond", "D. Hydrogen bond"], ans: 1 },
-        { q: "223. Which bird is famous for its colorful tail fan?", opts: ["A. Flamingo", "B. Peacock", "C. Swan", "D. Parrot"], ans: 1 },
-        { q: "224. What is the freezing point of water in Kelvin?", opts: ["A. 0 K", "B. 100 K", "C. 273.15 K", "D. 373.15 K"], ans: 2 },
-        { q: "225. Which element is the primary component of semiconductors?", opts: ["A. Carbon", "B. Silicon", "C. Germanium", "D. Gallium"], ans: 1 },
-        { q: "226. What is the main function of red blood cells?", opts: ["A. Transport oxygen", "B. Fight infection", "C. Clot blood", "D. Produce antibodies"], ans: 0 },
-        { q: "227. Which planet has the largest moon in the solar system?", opts: ["A. Saturn", "B. Jupiter", "C. Neptune", "D. Uranus"], ans: 1 },
-        { q: "228. What is the study of cells called?", opts: ["A. Histology", "B. Cytology", "C. Genetics", "D. Anatomy"], ans: 1 },
-        { q: "229. Which metal is commonly used to galvanize iron?", opts: ["A. Zinc", "B. Tin", "C. Copper", "D. Nickel"], ans: 0 },
-        { q: "230. What is the name of the galaxy closest to the Milky Way?", opts: ["A. Sombrero", "B. Andromeda", "C. Triangulum", "D. Large Magellanic Cloud"], ans: 1 },
-        { q: "231. Which animal is known for its slow movement and hanging from trees?", opts: ["A. Koala", "B. Sloth", "C. Opossum", "D. Lemur"], ans: 1 },
-        { q: "232. What is the chemical formula for water?", opts: ["A. CO2", "B. H2O", "C. O2", "D. NaCl"], ans: 1 },
-        { q: "233. Which gland in the human body is known as the master gland?", opts: ["A. Thyroid", "B. Pituitary", "C. Adrenal", "D. Pancreas"], ans: 1 },
-        { q: "234. What is the unit of radioactive decay?", opts: ["A. Sievert", "B. Becquerel", "C. Gray", "D. Curie"], ans: 1 },
-        { q: "235. Which insect is responsible for silk production?", opts: ["A. Silkworm moth", "B. Honeybee", "C. Spider", "D. Beetle"], ans: 0 },
-        { q: "236. What is the primary mineral in bone tissue?", opts: ["A. Hydroxyapatite", "B. Quartz", "C. Hematite", "D. Feldspar"], ans: 0 },
-        { q: "237. Which planet has the most extreme temperature fluctuations?", opts: ["A. Mercury", "B. Mars", "C. Venus", "D. Pluto"], ans: 0 },
-        { q: "238. What is the study of heredity and variation called?", opts: ["A. Ecology", "B. Genetics", "C. Evolution", "D. Cytology"], ans: 1 },
-        { q: "239. Which chemical element has the symbol 'Au'?", opts: ["A. Silver", "B. Gold", "C. Argon", "D. Arsenic"], ans: 1 },
-        { q: "240. What is the highest layer of Earth's atmosphere?", opts: ["A. Mesosphere", "B. Thermosphere", "C. Exosphere", "D. Stratosphere"], ans: 2 },
-        { q: "241. Which animal group has a backbone?", opts: ["A. Invertebrates", "B. Vertebrates", "C. Arthropods", "D. Mollusks"], ans: 1 },
-        { q: "242. What is the main gas found in stellar nurseries?", opts: ["A. Oxygen", "B. Hydrogen", "C. Nitrogen", "D. Carbon dioxide"], ans: 1 },
-        { q: "243. Which plant organelle contains chlorophyll?", opts: ["A. Mitochondrion", "B. Chloroplast", "C. Ribosome", "D. Nucleus"], ans: 1 },
-        { q: "244. What is the study of oceans called?", opts: ["A. Hydrology", "B. Oceanography", "C. Limnology", "D. Meteorology"], ans: 1 },
-        { q: "245. Which planet is famous for its icy rings and large moon Titan?", opts: ["A. Jupiter", "B. Saturn", "C. Uranus", "D. Neptune"], ans: 1 },
-        { q: "246. What is the chemical formula for table salt?", opts: ["A. KCl", "B. NaCl", "C. NaOH", "D. HCl"], ans: 1 },
-        { q: "247. Which animal is known as the king of beasts?", opts: ["A. Tiger", "B. Lion", "C. Elephant", "D. Leopard"], ans: 1 },
-        { q: "248. What is the primary source of ultraviolet light for Earth?", opts: ["A. The Sun", "B. Lightning", "C. Stars", "D. Fire"], ans: 0 },
-        { q: "249. Which human organ is primarily responsible for balance and coordination?", opts: ["A. Cerebrum", "B. Cerebellum", "C. Brainstem", "D. Hypothalamus"], ans: 1 },
-        { q: "250. What is the final question of this comprehensive science quiz?", opts: ["A. Yes", "B. No", "C. Science is amazing!", "D. All of the above"], ans: 2 }
+        { q: "50. Which animal group has feathers?", opts: ["A. Mammals", "B. Reptiles", "C. Birds", "D. Amphibians"], ans: 2 }
     ];
 
-    const BAZA_KAT = {};
-    for (let s = 0; s < 25; s++) {
-        const startNum = s * 10 + 1;
-        const endNum = (s + 1) * 10;
-        const seriesName = `Series ${s + 1} (Questions ${startNum}–${endNum})`;
-        BAZA_KAT[seriesName] = ALL_QUESTIONS.slice(s * 10, (s + 1) * 10);
-    }
-
     let currentPlayer = null;
-    let selectedCategory = "";
+    let mainCategory = "";
+    let currentTopicName = "";
+    let currentSeriesPrefix = "";
+    let currentQuestions = [];
+    let currentSeriesNum = 1;
     let currentQuestionIndex = 0;
     let score = 0;
     let answered = false;
@@ -560,7 +798,7 @@
             const found = players.find(p => p.nick.toLowerCase() === savedNick.toLowerCase());
             if (found) {
                 currentPlayer = found;
-                showMenu();
+                showCategories();
             }
         }
     };
@@ -609,16 +847,23 @@
 
         localStorage.setItem("quiz_current_user", currentPlayer.nick);
         errorDiv.textContent = "";
-        showMenu();
+        showCategories();
     }
 
     function acceptInvitation(accept) {
         if (accept) {
             currentPlayer.classroom = true;
             updatePlayerInStorage();
+        } else {
+            let invitations = JSON.parse(localStorage.getItem("quiz_invitations") || "[]");
+            invitations = invitations.filter(i => i.nick.toLowerCase() !== currentPlayer.nick.toLowerCase());
+            localStorage.setItem("quiz_invitations", JSON.stringify(invitations));
+
+            currentPlayer.classroom = false;
+            updatePlayerInStorage();
         }
         localStorage.setItem("quiz_current_user", currentPlayer.nick);
-        showMenu();
+        showCategories();
     }
 
     function showTeacherPanel() {
@@ -654,63 +899,54 @@
     function renderTeacherStudentList() {
         const listDiv = document.getElementById("teacher-student-list");
         let players = getPlayers();
-        let invitations = JSON.parse(localStorage.getItem("quiz_invitations") || "[]");
         
-        if (players.length === 0 && invitations.length === 0) {
-            listDiv.innerHTML = "<p style='color: #aaa;'>No students registered or invited yet.</p>";
+        if (players.length === 0) {
+            listDiv.innerHTML = "<p style='color: #aaa;'>No students registered yet.</p>";
             return;
         }
 
         let html = "<ul style='list-style-type: none; padding: 0;'>";
-        
         players.forEach(p => {
             let completedCount = Object.values(p.results || {}).filter(r => r.score === r.total).length;
             let status = p.classroom ? "✅ Joined Classroom" : "👤 Solo Player";
             html += `<li style='background: #1e1e2f; margin-bottom: 8px; padding: 10px; border-radius: 6px;'>
                 <strong>${p.nick}</strong> (${p.email})<br>
-                Status: <span style='color: #00ffcc;'>${status}</span> | Completed Series (10/10): ${completedCount} / 25
+                Status: <span style='color: #00ffcc;'>${status}</span> | Completed Series: ${completedCount}
             </li>`;
         });
-
-        invitations.forEach(inv => {
-            const exists = players.some(p => p.nick.toLowerCase() === inv.nick.toLowerCase());
-            if (!exists) {
-                html += `<li style='background: #1e1e2f; margin-bottom: 8px; padding: 10px; border-radius: 6px;'>
-                    <strong>${inv.nick}</strong> (${inv.email})<br>
-                    Status: <span style='color: #ffcc00;'>⏳ Invitation Sent (Waiting for login)</span>
-                </li>`;
-            }
-        });
-
         html += "</ul>";
         listDiv.innerHTML = html;
     }
 
-    function renderLeaderboard() {
+    function openLeaderboardModal() {
         const lbDiv = document.getElementById("leaderboard-list");
-        let players = getPlayers();
+        let classroomPlayers = getPlayers().filter(p => p.classroom === true);
 
-        // Sortowanie graczy malejąco po liczbie ukończonych serii 10/10
-        players.sort((a, b) => {
+        classroomPlayers.sort((a, b) => {
             let countA = Object.values(a.results || {}).filter(r => r.score === r.total).length;
             let countB = Object.values(b.results || {}).filter(r => r.score === r.total).length;
             return countB - countA;
         });
 
-        if (players.length === 0) {
-            lbDiv.innerHTML = "<p style='color: #aaa;'>No players on leaderboard yet.</p>";
-            return;
+        if (classroomPlayers.length === 0) {
+            lbDiv.innerHTML = "<p style='color: #aaa; text-align: center;'>No students in classroom yet.</p>";
+        } else {
+            let html = "<ol style='padding-left: 20px; margin: 0;'>";
+            classroomPlayers.forEach((p, index) => {
+                let completed = Object.values(p.results || {}).filter(r => r.score === r.total).length;
+                let medal = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : "👤";
+                let isCurrent = p.nick.toLowerCase() === currentPlayer.nick.toLowerCase() ? " (You)" : "";
+                html += `<li style='margin-bottom: 8px; font-size: 15px;'>${medal} <strong>${p.nick}${isCurrent}</strong> — <span style='color: #00ffcc;'>${completed} series</span></li>`;
+            });
+            html += "</ol>";
+            lbDiv.innerHTML = html;
         }
 
-        let html = "<ol style='padding-left: 20px; margin: 0;'>";
-        players.slice(0, 5).forEach((p, index) => {
-            let completed = Object.values(p.results || {}).filter(r => r.score === r.total).length;
-            let medal = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : "👤";
-            let isCurrent = p.nick.toLowerCase() === currentPlayer.nick.toLowerCase() ? " (You)" : "";
-            html += `<li style='margin-bottom: 4px;'>${medal} <strong>${p.nick}${isCurrent}</strong> — <span style='color: #00ffcc;'>${completed} / 25 series completed</span></li>`;
-        });
-        html += "</ol>";
-        lbDiv.innerHTML = html;
+        document.getElementById("lb-modal").classList.remove("hidden");
+    }
+
+    function closeLeaderboardModal() {
+        document.getElementById("lb-modal").classList.add("hidden");
     }
 
     function logout() {
@@ -726,38 +962,107 @@
         document.getElementById(screenId).classList.remove("hidden");
     }
 
-    function showMenu() {
-        switchScreen("screen-menu");
-        let classroomStatus = currentPlayer.classroom ? " [Classroom Active ✅]" : "";
+    function showCategories() {
+        switchScreen("screen-categories");
+        let classroomStatus = currentPlayer.classroom ? " [Classroom Active ✅]" : " [Solo Mode]";
         document.getElementById("player-display").textContent = `Player: ${currentPlayer.nick} (${currentPlayer.email})${classroomStatus}`;
         
-        renderLeaderboard();
+        const lbBtn = document.getElementById("lb-btn");
+        if (currentPlayer.classroom) {
+            lbBtn.classList.remove("hidden");
+        } else {
+            lbBtn.classList.add("hidden");
+        }
+    }
 
-        const listDiv = document.getElementById("categories-list");
+    function selectMainCategory(catName) {
+        mainCategory = catName;
+        if (catName === "Mathematics") {
+            switchScreen("screen-math-topics");
+        } else {
+            currentSeriesPrefix = "Science";
+            switchScreen("screen-menu");
+            document.getElementById("menu-title").textContent = "Science - 5 Series (50 Qs)";
+            renderSeriesList(SCIENCE_QUESTIONS, "Science");
+        }
+    }
+
+    function selectMathTopic(topicName) {
+        currentTopicName = topicName;
+        currentSeriesPrefix = `Math_${topicName}`;
+        switchScreen("screen-menu");
+        document.getElementById("menu-title").textContent = `${topicName} - 5 Series (50 Qs)`;
+        renderSeriesList(MATH_TOPICS[topicName], currentSeriesPrefix);
+    }
+
+    function renderSeriesList(questionsArray, prefix) {
+        const listDiv = document.getElementById("menu-list");
         listDiv.innerHTML = "";
 
-        Object.keys(BAZA_KAT).forEach(catName => {
+        for (let s = 0; s < 5; s++) {
+            const seriesNum = s + 1;
+            const seriesKey = `${prefix}_Series_${seriesNum}`;
+            const startNum = s * 10 + 1;
+            const endNum = (s + 1) * 10;
+            const seriesName = `Series ${seriesNum} (Q ${startNum}–${endNum})`;
+
+            let isUnlocked = (seriesNum === 1);
+            if (!isUnlocked) {
+                const prevKey = `${prefix}_Series_${seriesNum - 1}`;
+                if (currentPlayer.results && currentPlayer.results[prevKey] && currentPlayer.results[prevKey].score === currentPlayer.results[prevKey].total) {
+                    isUnlocked = true;
+                }
+            }
+
             let savedText = "";
-            if (currentPlayer.results && currentPlayer.results[catName]) {
-                const res = currentPlayer.results[catName];
+            if (currentPlayer.results && currentPlayer.results[seriesKey]) {
+                const res = currentPlayer.results[seriesKey];
                 if (res.score === res.total) {
                     savedText = ` ✅ COMPLETED (10/10)`;
                 } else if (res.questionIndex > 0 && res.questionIndex < res.total) {
                     savedText = ` ⏳ (In progress: Q${res.questionIndex + 1}/${res.total})`;
                 }
             }
+
             const btn = document.createElement("button");
             btn.className = "btn";
-            btn.textContent = catName + savedText;
-            btn.onclick = () => startQuiz(catName);
+            btn.textContent = seriesName + savedText;
+            
+            if (!isUnlocked) {
+                btn.disabled = true;
+                btn.textContent += " 🔒 (Complete previous)";
+            } else {
+                btn.onclick = () => startSeries(seriesNum, questionsArray.slice(s * 10, (s + 1) * 10), seriesKey, seriesName);
+            }
+
             listDiv.appendChild(btn);
-        });
+        }
     }
 
-    function startQuiz(catName) {
-        selectedCategory = catName;
-        const savedData = currentPlayer.results ? currentPlayer.results[catName] : null;
-        const total = BAZA_KAT[catName].length;
+    function backToSubjectsOrTopics() {
+        if (mainCategory === "Science") {
+            showCategories();
+        } else {
+            switchScreen("screen-math-topics");
+        }
+    }
+
+    function backToSeriesMenu() {
+        switchScreen("screen-menu");
+        if (mainCategory === "Science") {
+            renderSeriesList(SCIENCE_QUESTIONS, "Science");
+        } else {
+            renderSeriesList(MATH_TOPICS[currentTopicName], currentSeriesPrefix);
+        }
+    }
+
+    function startSeries(seriesNum, questionsArray, seriesKey, seriesTitle) {
+        currentSeriesNum = seriesNum;
+        currentSeriesPrefix = seriesKey;
+        currentQuestions = questionsArray;
+
+        const savedData = currentPlayer.results ? currentPlayer.results[currentSeriesPrefix] : null;
+        const total = currentQuestions.length;
 
         if (savedData && savedData.questionIndex > 0 && savedData.questionIndex < total && savedData.score === savedData.questionIndex) {
             currentQuestionIndex = savedData.questionIndex;
@@ -770,14 +1075,14 @@
         }
 
         switchScreen("screen-quiz");
+        document.getElementById("quiz-title").textContent = seriesTitle;
         renderQuestion();
     }
 
     function renderQuestion() {
         answered = false;
-        const questions = BAZA_KAT[selectedCategory];
         
-        if (currentQuestionIndex >= questions.length) {
+        if (currentQuestionIndex >= currentQuestions.length) {
             finishQuiz();
             return;
         }
@@ -785,15 +1090,14 @@
         const lifelineBtn = document.getElementById("lifeline-btn");
         if (lifelineUsed) {
             lifelineBtn.disabled = true;
-            lifelineBtn.textContent = "💡 Lifeline Used in This Series";
+            lifelineBtn.textContent = "💡 Lifeline Used";
         } else {
             lifelineBtn.disabled = false;
-            lifelineBtn.textContent = "💡 Lifeline 50/50 (1 per series)";
+            lifelineBtn.textContent = "💡 Lifeline 50/50";
         }
 
-        const qObj = questions[currentQuestionIndex];
-        document.getElementById("quiz-category-title").textContent = selectedCategory;
-        document.getElementById("quiz-progress").textContent = `Question ${currentQuestionIndex + 1} / ${questions.length}`;
+        const qObj = currentQuestions[currentQuestionIndex];
+        document.getElementById("quiz-progress").textContent = `Question ${currentQuestionIndex + 1} / ${currentQuestions.length}`;
         document.getElementById("quiz-question").textContent = qObj.q;
 
         const optionsDiv = document.getElementById("quiz-options");
@@ -814,12 +1118,11 @@
 
         const lifelineBtn = document.getElementById("lifeline-btn");
         lifelineBtn.disabled = true;
-        lifelineBtn.textContent = "💡 Lifeline Used in This Series";
+        lifelineBtn.textContent = "💡 Lifeline Used";
 
         saveProgress(currentQuestionIndex);
 
-        const questions = BAZA_KAT[selectedCategory];
-        const qObj = questions[currentQuestionIndex];
+        const qObj = currentQuestions[currentQuestionIndex];
         const allBtns = document.querySelectorAll("#quiz-options .btn");
 
         let wrongIndices = [];
@@ -843,8 +1146,7 @@
         if (answered) return;
         answered = true;
 
-        const questions = BAZA_KAT[selectedCategory];
-        const qObj = questions[currentQuestionIndex];
+        const qObj = currentQuestions[currentQuestionIndex];
         const allBtns = document.querySelectorAll("#quiz-options .btn");
 
         allBtns.forEach((btn, idx) => {
@@ -870,22 +1172,22 @@
 
             setTimeout(() => {
                 switchScreen("screen-result");
-                document.querySelector("#screen-result h1").textContent = "❌ WRONG ANSWER! SERIES FAILED";
-                document.getElementById("final-score").textContent = `You need 10/10 to pass ${selectedCategory}. Try again!`;
+                document.getElementById("result-title").textContent = "❌ WRONG ANSWER!";
+                document.getElementById("final-score").textContent = `You need 10/10 to pass this series. Try again!`;
             }, 1200);
         }
     }
 
     function clearSeriesProgress() {
-        if (currentPlayer.results && currentPlayer.results[selectedCategory]) {
-            delete currentPlayer.results[selectedCategory];
+        if (currentPlayer.results && currentPlayer.results[currentSeriesPrefix]) {
+            delete currentPlayer.results[currentSeriesPrefix];
         }
         updatePlayerInStorage();
     }
 
     function saveProgress(nextIndex = currentQuestionIndex) {
-        const total = BAZA_KAT[selectedCategory].length;
-        currentPlayer.results[selectedCategory] = { 
+        const total = currentQuestions.length;
+        currentPlayer.results[currentSeriesPrefix] = { 
             score: score, 
             total: total,
             questionIndex: nextIndex,
@@ -904,21 +1206,20 @@
     }
 
     function finishQuiz() {
-        const total = BAZA_KAT[selectedCategory].length;
+        const total = currentQuestions.length;
+        switchScreen("screen-result");
+
         if (score === total) {
             saveProgress(total);
-            switchScreen("screen-result");
-            document.querySelector("#screen-result h1").textContent = "🎉 PERFECT! 10 / 10 🎉";
-            document.getElementById("final-score").textContent = `You passed ${selectedCategory} with 100%!`;
+            document.getElementById("result-title").textContent = "🎉 PERFECT! 10 / 10 🎉";
+            document.getElementById("final-score").textContent = `You passed this series with 100%! Next series unlocked.`;
         } else {
             clearSeriesProgress();
-            switchScreen("screen-result");
-            document.querySelector("#screen-result h1").textContent = "❌ SERIES FAILED";
-            document.getElementById("final-score").textContent = `You need 10/10 to pass ${selectedCategory}.`;
+            document.getElementById("result-title").textContent = "❌ SERIES FAILED";
+            document.getElementById("final-score").textContent = `You need 10/10 to pass.`;
         }
     }
 </script>
 
 </body>
 </html>
-
