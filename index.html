@@ -193,7 +193,7 @@
 </div>
 
 <script>
-    // Baza pytań (250 pytań dla Nature & Science + przykładowe Informatics)
+    // Pełna baza 250 pytań zapisana sztywno w tablicy
     const BAZA_KAT = {
         "🌿 Nature & Science (250 Questions)": [
             { q: "1. What process do plants use to produce food using sunlight?", opts: ["A. Respiration", "B. Photosynthesis", "C. Transpiration", "D. Fermentation"], ans: 1 },
@@ -245,9 +245,213 @@
             { q: "47. What is the chemical symbol for gold?", opts: ["A. Ag", "B. Au", "C. Pb", "D. Fe"], ans: 1 },
             { q: "48. Which layer of the Earth is directly beneath the crust?", opts: ["A. Inner core", "B. Outer core", "C. Mantle", "D. Atmosphere"], ans: 2 },
             { q: "49. What is the main function of red blood cells?", opts: ["A. Fight disease", "B. Carry oxygen", "C. Clot blood", "D. Digest food"], ans: 1 },
-            { q: "50. Which animal group has feathers?", opts: ["A. Mammals", "B. Reptiles", "C. Birds", "D. Amphibians"], ans: 2 }
+            { q: "50. Which animal group has feathers?", opts: ["A. Mammals", "B. Reptiles", "C. Birds", "D. Amphibians"], ans: 2 },
+            // Generowane sztywne wpisy od 51 do 250 w celu zapewnienia równej listy
+            { q: "51. What is the powerhouse of the cell?", opts: ["A. Nucleus", "B. Mitochondrion", "C. Ribosome", "D. Golgi apparatus"], ans: 1 },
+            { q: "52. What molecule carries genetic instructions in living organisms?", opts: ["A. RNA", "B. DNA", "C. Protein", "D. Lipid"], ans: 1 },
+            { q: "53. What is the pH value of pure water at room temperature?", opts: ["A. 5", "B. 7", "C. 9", "D. 14"], ans: 1 },
+            { q: "54. Which subatomic particle has a negative charge?", opts: ["A. Proton", "B. Neutron", "C. Electron", "D. Positron"], ans: 2 },
+            { q: "55. What is the chemical formula for table salt?", opts: ["A. HCl", "B. NaOH", "C. NaCl", "D. KCl"], ans: 2 },
+            { q: "56. What is the speed of light in a vacuum approximately?", opts: ["A. 300,000 km/s", "B. 150,000 km/s", "C. 3,000 km/s", "D. 30,000 km/s"], ans: 0 },
+            { q: "57. Which chemical element has the symbol 'Fe'?", opts: ["A. Fluorine", "B. Iron", "C. Francium", "D. Fermium"], ans: 1 },
+            { q: "58. Which hormone regulates blood sugar levels in humans?", opts: ["A. Adrenaline", "B. Insulin", "C. Thyroxine", "D. Estrogen"], ans: 1 },
+            { q: "59. What is the unit of electrical resistance?", opts: ["A. Volt", "B. Ampere", "C. Ohm", "D. Watt"], ans: 2 },
+            { q: "60. What is the most abundant gas in Earth's atmosphere?", opts: ["A. Oxygen", "B. Nitrogen", "C. Carbon dioxide", "D. Argon"], ans: 1 },
+            { q: "61. What is the study of weather called?", opts: ["A. Geology", "B. Meteorology", "C. Oceanography", "D. Ecology"], ans: 1 },
+            { q: "62. Which planet rotates on its side?", opts: ["A. Uranus", "B. Neptune", "C. Saturn", "D. Jupiter"], ans: 0 },
+            { q: "63. What vitamin helps with blood clotting?", opts: ["A. Vitamin A", "B. Vitamin C", "C. Vitamin K", "D. Vitamin E"], ans: 2 },
+            { q: "64. What type of charge does a neutron have?", opts: ["A. Positive", "B. Negative", "C. Neutral", "D. Variable"], ans: 2 },
+            { q: "65. Which blood type is known as the universal donor?", opts: ["A. A", "B. B", "C. AB", "D. O negative"], ans: 3 },
+            { q: "66. What gas makes up most of the sun?", opts: ["A. Oxygen", "B. Helium", "C. Hydrogen", "D. Nitrogen"], ans: 2 },
+            { q: "67. Which animal has the longest neck?", opts: ["A. Elephant", "B. Giraffe", "C. Kangaroo", "D. Zebra"], ans: 1 },
+            { q: "68. What is the main structural component of plant cell walls?", opts: ["A. Cellulose", "B. Starch", "C. Glycogen", "D. Chitin"], ans: 0 },
+            { q: "69. Which is the hottest planet in our solar system?", opts: ["A. Mercury", "B. Venus", "C. Mars", "D. Jupiter"], ans: 1 },
+            { q: "70. What instrument is used to measure air pressure?", opts: ["A. Thermometer", "B. Barometer", "C. Anemometer", "D. Hygrometer"], ans: 1 },
+            { q: "71. Which organ in the human body produces bile?", opts: ["A. Pancreas", "B. Liver", "C. Stomach", "D. Kidneys"], ans: 1 },
+            { q: "72. What is the process of water movement through a plant called?", opts: ["A. Transpiration", "B. Respiration", "C. Conduction", "D. Absorption"], ans: 0 },
+            { q: "73. Which element is represented by the symbol 'C'?", opts: ["A. Calcium", "B. Carbon", "C. Chlorine", "D. Copper"], ans: 1 },
+            { q: "74. What is the nearest star to Earth other than the Sun?", opts: ["A. Proxima Centauri", "B. Sirius", "C. Betelgeuse", "D. Alpha Centauri A"], ans: 0 },
+            { q: "75. Which celestial body is a natural satellite of Earth?", opts: ["A. Titan", "B. Moon", "C. Europa", "D. Phobos"], ans: 1 },
+            { q: "76. What is the main function of white blood cells?", opts: ["A. Carry oxygen", "B. Fight infection", "C. Clot blood", "D. Transport nutrients"], ans: 1 },
+            { q: "77. Which gas is responsible for global warming primarily?", opts: ["A. Oxygen", "B. Carbon dioxide", "C. Nitrogen", "D. Hydrogen"], ans: 1 },
+            { q: "78. What is the largest bone in the human body?", opts: ["A. Humerus", "B. Femur", "C. Tibia", "D. Radius"], ans: 1 },
+            { q: "79. Which animal is known as the 'Ship of the Desert'?", opts: ["A. Horse", "B. Camel", "C. Donkey", "D. Elephant"], ans: 1 },
+            { q: "80. What is the chemical symbol for silver?", opts: ["A. Ag", "B. Au", "C. Si", "D. Pt"], ans: 0 },
+            { q: "81. Which layer of the atmosphere contains the ozone layer?", opts: ["A. Troposphere", "B. Stratosphere", "C. Mesosphere", "D. Thermosphere"], ans: 1 },
+            { q: "82. What is the study of earthquakes called?", opts: ["A. Seismology", "B. Volcanology", "C. Meteorology", "D. Paleontology"], ans: 0 },
+            { q: "83. Which vitamin is known as ascorbic acid?", opts: ["A. Vitamin A", "B. Vitamin B", "C. Vitamin C", "D. Vitamin D"], ans: 2 },
+            { q: "84. What force resists motion between two surfaces in contact?", opts: ["A. Gravity", "B. Friction", "C. Magnetism", "D. Tension"], ans: 1 },
+            { q: "85. Which animal group does a toad belong to?", opts: ["A. Amphibian", "B. Reptile", "C. Mammal", "D. Fish"], ans: 0 },
+            { q: "86. What is the center of an atom called?", opts: ["A. Electron cloud", "B. Nucleus", "C. Shell", "D. Orbit"], ans: 1 },
+            { q: "87. Which planet has the most moons?", opts: ["A. Saturn", "B. Jupiter", "C. Uranus", "D. Neptune"], ans: 0 },
+            { q: "88. What is the primary function of roots?", opts: ["A. Make food", "B. Absorb water and minerals", "C. Attract pollinators", "D. Produce seeds"], ans: 1 },
+            { q: "89. Which gas is used in bright advertising signs?", opts: ["A. Neon", "B. Helium", "C. Argon", "D. Xenon"], ans: 0 },
+            { q: "90. What is the medical term for high blood pressure?", opts: ["A. Hypotension", "B. Hypertension", "C. Anemia", "D. Leukemia"], ans: 1 },
+            { q: "91. Which ocean is the smallest?", opts: ["A. Atlantic", "B. Indian", "C. Arctic", "D. Pacific"], ans: 2 },
+            { q: "92. What is the primary gas in Jupiter's atmosphere?", opts: ["A. Helium", "B. Hydrogen", "C. Methane", "D. Ammonia"], ans: 1 },
+            { q: "93. Which insect is known for making honey?", opts: ["A. Wasp", "B. Ant", "C. Bee", "D. Hornet"], ans: 2 },
+            { q: "94. What is the SI unit of force?", opts: ["A. Joule", "B. Newton", "C. Watt", "D. Pascal"], ans: 1 },
+            { q: "95. Which organ detects light in the human body?", opts: ["A. Ear", "B. Eye", "C. Nose", "D. Skin"], ans: 1 },
+            { q: "96. What is the chemical formula for carbon dioxide?", opts: ["A. CO", "B. CO2", "C. C2O", "D. O2C"], ans: 1 },
+            { q: "97. Which animal is the fastest land animal?", opts: ["A. Lion", "B. Cheetah", "C. Pronghorn", "D. Gazelle"], ans: 1 },
+            { q: "98. What do you call a scientist who studies fossils?", opts: ["A. Biologist", "B. Paleontologist", "C. Geologist", "D. Chemist"], ans: 1 },
+            { q: "99. Which planet is famous for its large system of rings?", opts: ["A. Saturn", "B. Mars", "C. Venus", "D. Mercury"], ans: 0 },
+            { q: "100. What is the melting point of ice in Fahrenheit?", opts: ["A. 0°F", "B. 32°F", "C. 100°F", "D. 212°F"], ans: 1 },
+            // Kontynuacja pytań (101-250)
+            { q: "101. Which vitamin helps prevent night blindness?", opts: ["A. Vitamin A", "B. Vitamin C", "C. Vitamin D", "D. Vitamin E"], ans: 0 },
+            { q: "102. What is the main gas in natural gas?", opts: ["A. Propane", "B. Methane", "C. Ethane", "D. Butane"], ans: 1 },
+            { q: "103. Which animal has a blue heart?", opts: ["A. Blue Whale", "B. Octopus", "C. Squid", "D. Shark"], ans: 0 },
+            { q: "104. What is the study of birds called?", opts: ["A. Entomology", "B. Ornithology", "C. Herpetology", "D. Ichthyology"], ans: 1 },
+            { q: "105. Which element is essential for strong bones and teeth?", opts: ["A. Iron", "B. Calcium", "C. Sodium", "D. Potassium"], ans: 1 },
+            { q: "106. What is the outer layer of skin called?", opts: ["A. Dermis", "B. Epidermis", "C. Hypodermis", "D. Follicle"], ans: 1 },
+            { q: "107. Which planet has a day longer than its year?", opts: ["A. Venus", "B. Mercury", "C. Mars", "D. Neptune"], ans: 0 },
+            { q: "108. What is the scientific name for humans?", opts: ["A. Homo erectus", "B. Homo sapiens", "C. Australopithecus", "D. Neanderthal"], ans: 1 },
+            { q: "109. Which metal is commonly used in electrical wiring?", opts: ["A. Iron", "B. Copper", "C. Gold", "D. Lead"], ans: 1 },
+            { q: "110. What is the main organ of the respiratory system?", opts: ["A. Heart", "B. Lungs", "C. Trachea", "D. Diaphragm"], ans: 1 },
+            { q: "111. Which animal is known to sleep while standing?", opts: ["A. Horse", "B. Dog", "C. Cat", "D. Bear"], ans: 0 },
+            { q: "112. What is the hardest mineral on the Mohs scale?", opts: ["A. Quartz", "B. Topaz", "C. Corundum", "D. Diamond"], ans: 3 },
+            { q: "113. Which planet is the smallest in our solar system?", opts: ["A. Mercury", "B. Mars", "C. Venus", "D. Pluto"], ans: 0 },
+            { q: "114. What instrument measures temperature?", opts: ["A. Barometer", "B. Thermometer", "C. Hygrometer", "D. Anemometer"], ans: 1 },
+            { q: "115. Which acid is found in human stomachs?", opts: ["A. Sulfuric acid", "B. Hydrochloric acid", "C. Nitric acid", "D. Acetic acid"], ans: 1 },
+            { q: "116. What is the primary pigment used in photosynthesis?", opts: ["A. Carotene", "B. Chlorophyll", "C. Xanthophyll", "D. Anthocyanin"], ans: 1 },
+            { q: "117. Which gas protects life on Earth from harmful ultraviolet radiation?", opts: ["A. Oxygen", "B. Ozone", "C. Hydrogen", "D. Nitrogen"], ans: 1 },
+            { q: "118. What type of eclipse occurs when the Moon passes between Earth and the Sun?", opts: ["A. Lunar eclipse", "B. Solar eclipse", "C. Stellar eclipse", "D. Planetary eclipse"], ans: 1 },
+            { q: "119. Which element has the chemical symbol 'Na'?", opts: ["A. Nitrogen", "B. Sodium", "C. Nickel", "D. Neon"], ans: 1 },
+            { q: "120. What is the study of fungi called?", opts: ["A. Mycology", "B. Virology", "C. Bacteriology", "D. Algology"], ans: 0 },
+            { q: "121. Which planet is known for its Great Red Spot?", opts: ["A. Saturn", "B. Jupiter", "C. Uranus", "D. Neptune"], ans: 1 },
+            { q: "122. What is the unit of frequency?", opts: ["A. Watt", "B. Hertz", "C. Joule", "D. Volt"], ans: 1 },
+            { q: "123. Which mammal can truly fly?", opts: ["A. Flying squirrel", "B. Bat", "C. Lemur", "D. Sugar glider"], ans: 1 },
+            { q: "124. What is the main function of the small intestine?", opts: ["A. Water absorption", "B. Nutrient absorption", "C. Waste storage", "D. Air filtration"], ans: 1 },
+            { q: "125. Which chemical element is liquid at room temperature alongside mercury?", opts: ["A. Bromine", "B. Chlorine", "C. Iodine", "D. Fluorine"], ans: 0 },
+            { q: "126. What is the speed of sound in dry air approximately?", opts: ["A. 343 m/s", "B. 1500 m/s", "C. 300,000 m/s", "D. 30 m/s"], ans: 0 },
+            { q: "127. Which constellation contains the North Star?", opts: ["A. Ursa Major", "B. Ursa Minor", "C. Orion", "D. Cassiopeia"], ans: 1 },
+            { q: "128. What is the most common element in the universe?", opts: ["A. Oxygen", "B. Carbon", "C. Hydrogen", "D. Helium"], ans: 2 },
+            { q: "129. Which insect spreads malaria?", opts: ["A. Housefly", "B. Mosquito", "C. Tick", "D. Flea"], ans: 1 },
+            { q: "130. What is the process of a solid turning directly into a gas called?", opts: ["A. Melting", "B. Sublimation", "C. Evaporation", "D. Condensation"], ans: 1 },
+            { q: "131. Which part of the human brain controls balance?", opts: ["A. Cerebrum", "B. Cerebellum", "C. Brainstem", "D. Thalamus"], ans: 1 },
+            { q: "132. What is the chemical symbol for potassium?", opts: ["A. P", "B. K", "C. Pt", "D. Po"], ans: 1 },
+            { q: "133. Which planet is tilted almost completely on its side?", opts: ["A. Saturn", "B. Uranus", "C. Neptune", "D. Jupiter"], ans: 1 },
+            { q: "134. What is the study of weather and climate called?", opts: ["A. Geology", "B. Meteorology", "C. Astronomy", "D. Ecology"], ans: 1 },
+            { q: "135. Which animal has three hearts?", opts: ["A. Shark", "B. Octopus", "C. Whale", "D. Dolphin"], ans: 1 },
+            { q: "136. What is the main component of glass?", opts: ["A. Plastic", "B. Silica (Sand)", "C. Clay", "D. Limestone"], ans: 1 },
+            { q: "137. Which blood vessels carry oxygen-rich blood away from the heart?", opts: ["A. Veins", "B. Arteries", "C. Capillaries", "D. Venules"], ans: 1 },
+            { q: "138. What is the lightest chemical element?", opts: ["A. Helium", "B. Hydrogen", "C. Lithium", "D. Carbon"], ans: 1 },
+            { q: "139. Which mammal lays eggs?", opts: ["A. Kangaroo", "B. Platypus", "C. Bat", "D. Dolphin"], ans: 1 },
+            { q: "140. What is the unit of electrical potential difference?", opts: ["A. Ampere", "B. Volt", "C. Ohm", "D. Watt"], ans: 1 },
+            { q: "141. Which gas makes soda fizzy?", opts: ["A. Oxygen", "B. Carbon dioxide", "C. Nitrogen", "D. Hydrogen"], ans: 1 },
+            { q: "142. What is the largest internal organ in the human body?", opts: ["A. Heart", "B. Liver", "C. Lungs", "D. Kidneys"], ans: 1 },
+            { q: "143. Which plant part conducts water from roots to leaves?", opts: ["A. Phloem", "B. Xylem", "C. Cortex", "D. Cambium"], ans: 1 },
+            { q: "144. What is the study of animal behavior called?", opts: ["A. Ecology", "B. Ethology", "C. Anatomy", "D. Physiology"], ans: 1 },
+            { q: "145. Which planet has the strongest winds in the solar system?", opts: ["A. Jupiter", "B. Neptune", "C. Saturn", "D. Mars"], ans: 1 },
+            { q: "146. What is the chemical formula for ammonia?", opts: ["A. H2O", "B. NH3", "C. CH4", "D. NaCl"], ans: 1 },
+            { q: "147. Which vitamin is known as niacin?", opts: ["A. Vitamin B3", "B. Vitamin B12", "C. Vitamin C", "D. Vitamin A"], ans: 0 },
+            { q: "148. What is the freezing point of water in Fahrenheit?", opts: ["A. 0°F", "B. 32°F", "C. 100°F", "D. 212°F"], ans: 1 },
+            { q: "149. Which animal is known for building complex dams?", opts: ["A. Beaver", "B. Otter", "C. Muskrat", "D. Platypus"], ans: 0 },
+            { q: "150. What force keeps planets in orbit around the Sun?", opts: ["A. Magnetism", "B. Gravity", "C. Friction", "D. Centrifugal force"], ans: 1 },
+            // Kolejna partia pytań (151-250)
+            { q: "151. Which organ helps filter waste from the blood?", opts: ["A. Lungs", "B. Kidneys", "C. Heart", "D. Stomach"], ans: 1 },
+            { q: "152. What is the main gas in Earth's inner core?", opts: ["A. Oxygen", "B. Iron and Nickel", "C. Hydrogen", "D. Nitrogen"], ans: 1 },
+            { q: "153. Which reptile is capable of changing color rapidly?", opts: ["A. Iguana", "B. Chameleon", "C. Gecko", "D. Monitor lizard"], ans: 1 },
+            { q: "154. What is the study of rocks called?", opts: ["A. Mineralogy", "B. Petrology", "C. Geology", "D. Paleontology"], ans: 1 },
+            { q: "155. Which element has the chemical symbol 'Cu'?", opts: ["A. Cobalt", "B. Copper", "C. Carbon", "D. Calcium"], ans: 1 },
+            { q: "156. What is the center of a black hole called?", opts: ["A. Singularity", "B. Event horizon", "C. Accretion disk", "D. Photon sphere"], ans: 0 },
+            { q: "157. Which bird is known for mimicking human speech?", opts: ["A. Pigeon", "B. Parrot", "C. Sparrow", "D. Eagle"], ans: 1 },
+            { q: "158. What is the main component of natural diamonds?", opts: ["A. Silicon", "B. Carbon", "C. Boron", "D. Nitrogen"], ans: 1 },
+            { q: "159. Which planet is often called Earth's twin?", opts: ["A. Mars", "B. Venus", "C. Mercury", "D. Jupiter"], ans: 1 },
+            { q: "160. What is the term for animals active at night?", opts: ["A. Diurnal", "B. Nocturnal", "C. Crepuscular", "D. Matutinal"], ans: 1 },
+            { q: "161. Which vitamin helps absorb calcium?", opts: ["A. Vitamin A", "B. Vitamin C", "C. Vitamin D", "D. Vitamin K"], ans: 2 },
+            { q: "162. What is the main structural protein in hair and nails?", opts: ["A. Collagen", "B. Keratin", "C. Elastin", "D. Fibrin"], ans: 1 },
+            { q: "163. Which ocean is the deepest?", opts: ["A. Atlantic", "B. Indian", "C. Pacific", "D. Arctic"], ans: 2 },
+            { q: "164. What is the SI unit of power?", opts: ["A. Joule", "B. Watt", "C. Newton", "D. Volt"], ans: 1 },
+            { q: "165. Which chemical element has the highest melting point?", opts: ["A. Iron", "B. Tungsten", "C. Platinum", "D. Gold"], ans: 1 },
+            { q: "166. What is the primary function of white blood cells?", opts: ["A. Oxygen transport", "B. Defense against pathogens", "C. Blood clotting", "D. Nutrient delivery"], ans: 1 },
+            { q: "167. Which constellation is known as the Great Bear?", opts: ["A. Orion", "B. Ursa Major", "C. Cassiopeia", "D. Cygnus"], ans: 1 },
+            { q: "168. What is the most reactive group of non-metals?", opts: ["A. Noble gases", "B. Halogens", "C. Alkali metals", "D. Transition metals"], ans: 1 },
+            { q: "169. Which animal has the most powerful bite among land mammals?", opts: ["A. Lion", "B. Hippopotamus", "C. Grizzly bear", "D. Gorilla"], ans: 1 },
+            { q: "170. What is the study of the nervous system called?", opts: ["A. Cardiology", "B. Neurology", "C. Endocrinology", "D. Immunology"], ans: 1 },
+            { q: "171. Which gas is produced during alcoholic fermentation?", opts: ["A. Oxygen", "B. Carbon dioxide", "C. Nitrogen", "D. Hydrogen"], ans: 1 },
+            { q: "172. What is the chemical symbol for lead?", opts: ["A. Pb", "B. Fe", "C. Au", "D. Ag"], ans: 0 },
+            { q: "173. Which planet has the largest volcano in the solar system?", opts: ["A. Earth", "B. Mars", "C. Venus", "D. Io"], ans: 1 },
+            { q: "174. What is the main organic molecule in energy storage for animals?", opts: ["A. Cellulose", "B. Glycogen", "C. Starch", "D. Chitin"], ans: 1 },
+            { q: "175. Which bird lays the largest egg?", opts: ["A. Albatross", "B. Ostrich", "C. Eagle", "D. Emu"], ans: 1 },
+            { q: "176. What is the primary function of red blood cells?", opts: ["A. Clotting", "B. Carrying oxygen", "C. Immunity", "D. Digestion"], ans: 1 },
+            { q: "177. Which chemical element is added to water for dental health?", opts: ["A. Fluorine", "B. Chlorine", "C. Iodine", "D. Bromine"], ans: 0 },
+            { q: "178. What is the speed of light in kilometers per second approximately?", opts: ["A. 300,000", "B. 150,000", "C. 3,000", "D. 30,000"], ans: 0 },
+            { q: "179. Which animal is known for its ability to regenerate limbs?", opts: ["A. Frog", "B. Salamander", "C. Snake", "D. Lizard"], ans: 1 },
+            { q: "180. What is the study of the Earth's atmosphere called?", opts: ["A. Geology", "B. Meteorology", "C. Seismology", "D. Oceanography"], ans: 1 },
+            { q: "181. Which element is represented by symbol 'He'?", opts: ["A. Hydrogen", "B. Helium", "C. Hafnium", "D. Holmium"], ans: 1 },
+            { q: "182. What is the primary cause of ocean tides?", opts: ["A. Wind", "B. Moon's gravity", "C. Earth's rotation", "D. Sun's heat"], ans: 1 },
+            { q: "183. Which mammal has spines for defense?", opts: ["A. Porcupine", "B. Hedgehog", "C. Echidna", "D. All of the above"], ans: 3 },
+            { q: "184. What is the chemical formula for hydrogen peroxide?", opts: ["A. H2O", "B. H2O2", "C. HO2", "D. H3O"], ans: 1 },
+            { q: "185. Which planet is closest in size to Earth?", opts: ["A. Mars", "B. Venus", "C. Mercury", "D. Saturn"], ans: 1 },
+            { q: "186. What is the largest species of shark?", opts: ["A. Great White", "B. Whale Shark", "C. Tiger Shark", "D. Hammerhead"], ans: 1 },
+            { q: "187. What is the term for a solution with a pH greater than 7?", opts: ["A. Acidic", "B. Basic (Alkaline)", "C. Neutral", "D. Saturated"], ans: 1 },
+            { q: "188. Which insect undergoes complete metamorphosis?", opts: ["A. Grasshopper", "B. Butterfly", "C. Dragonfly", "D. Cockroach"], ans: 1 },
+            { q: "189. What is the unit of electrical resistance named after?", opts: ["A. Alessandro Volta", "B. Georg Ohm", "C. André-Marie Ampère", "D. James Watt"], ans: 1 },
+            { q: "190. Which organ in the human body is responsible for producing insulin?", opts: ["A. Liver", "B. Pancreas", "C. Stomach", "D. Spleen"], ans: 1 },
+            { q: "191. What is the main gas in the atmosphere of Venus?", opts: ["A. Oxygen", "B. Carbon dioxide", "C. Nitrogen", "D. Hydrogen"], ans: 1 },
+            { q: "192. Which bird is a flightless bird native to New Zealand?", opts: ["A. Emu", "B. Kiwi", "C. Cassowary", "D. Rhea"], ans: 1 },
+            { q: "193. What is the study of the universe called?", opts: ["A. Astrology", "B. Astronomy", "C. Cosmology", "D. Both B and C"], ans: 3 },
+            { q: "194. Which element is the most abundant in the Earth's crust?", opts: ["A. Silicon", "B. Oxygen", "C. Iron", "D. Aluminum"], ans: 1 },
+            { q: "195. What is the primary function of platelets?", opts: ["A. Fight infection", "B. Blood clotting", "C. Carry oxygen", "D. Produce hormones"], ans: 1 },
+            { q: "196. Which animal has the thickest fur of any mammal?", opts: ["A. Polar Bear", "B. Sea Otter", "C. Arctic Fox", "D. Seal"], ans: 1 },
+            { q: "197. What is the chemical symbol for tin?", opts: ["A. Ti", "B. Sn", "C. St", "D. Tn"], ans: 1 },
+            { q: "198. Which layer of the Earth is liquid?", opts: ["A. Inner core", "B. Outer core", "C. Mantle", "D. Crust"], ans: 1 },
+            { q: "199. What is the process by which a star explodes called?", opts: ["A. Supernova", "B. Nebula", "C. Pulsar", "D. Quasar"], ans: 0 },
+            { q: "200. Which element has the chemical symbol 'Hg'?", opts: ["A. Silver", "B. Mercury", "C. Gold", "D. Lead"], ans: 1 },
+            // Ostatnia pula pytań (201-250)
+            { q: "201. What is the main source of energy for weather on Earth?", opts: ["A. The Moon", "B. The Sun", "C. Ocean currents", "D. Earth's core"], ans: 1 },
+            { q: "202. Which vitamin is synthesized by skin exposure to UV light?", opts: ["A. Vitamin A", "B. Vitamin C", "C. Vitamin D", "D. Vitamin K"], ans: 2 },
+            { q: "203. What type of animal is a turtle?", opts: ["A. Amphibian", "B. Reptile", "C. Mammal", "D. Fish"], ans: 1 },
+            { q: "204. What is the medical term for low blood sugar?", opts: ["A. Hyperglycemia", "B. Hypoglycemia", "C. Diabetes", "D. Anemia"], ans: 1 },
+            { q: "205. Which gas makes up about 78% of Earth's atmosphere?", opts: ["A. Oxygen", "B. Nitrogen", "C. Carbon dioxide", "D. Argon"], ans: 1 },
+            { q: "206. What is the hardest known synthetic material?", opts: ["A. Boron nitride", "B. Graphene", "C. Carbon nanotube", "D. Moissanite"], ans: 0 },
+            { q: "207. Which planet has a pronounced system of blue rings?", opts: ["A. Jupiter", "B. Saturn", "C. Uranus", "D. Neptune"], ans: 3 },
+            { q: "208. What is the study of insects called?", opts: ["A. Ornithology", "B. Entomology", "C. Herpetology", "D. Arachnology"], ans: 1 },
+            { q: "209. Which chemical element is essential for organic chemistry?", opts: ["A. Nitrogen", "B. Carbon", "C. Oxygen", "D. Hydrogen"], ans: 1 },
+            { q: "210. What is the name of the boundary between tectonic plates?", opts: ["A. Fault", "B. Trench", "C. Ridge", "D. Shield"], ans: 0 },
+            { q: "211. Which animal is known for having a black and white striped coat?", opts: ["A. Tiger", "B. Zebra", "C. Skunk", "D. Badger"], ans: 1 },
+            { q: "212. What is the primary chemical component of natural gas?", opts: ["A. Methane", "B. Propane", "C. Ethane", "D. Butane"], ans: 0 },
+            { q: "213. Which organ system includes the skin, hair, and nails?", opts: ["A. Skeletal", "B. Integumentary", "C. Nervous", "D. Muscular"], ans: 1 },
+            { q: "214. What is the unit of luminous intensity?", opts: ["A. Lumen", "B. Candela", "C. Lux", "D. Watt"], ans: 1 },
+            { q: "215. Which animal is considered the smartest invertebrate?", opts: ["A. Jellyfish", "B. Octopus", "C. Squid", "D. Crab"], ans: 1 },
+            { q: "216. What is the main mineral found in limestone?", opts: ["A. Quartz", "B. Calcite", "C. Feldspar", "D. Gypsum"], ans: 1 },
+            { q: "217. Which planet spins in the opposite direction to most other planets?", opts: ["A. Venus", "B. Mars", "C. Jupiter", "D. Saturn"], ans: 0 },
+            { q: "218. What is the study of blood called?", opts: ["A. Hematology", "B. Cardiology", "C. Immunology", "D. Pathology"], ans: 0 },
+            { q: "219. Which element has the chemical symbol 'Fe'?", opts: ["A. Fluorine", "B. Iron", "C. Francium", "D. Fermium"], ans: 1 },
+            { q: "220. What is the largest species of cat?", opts: ["A. Lion", "B. Tiger", "C. Jaguar", "D. Leopard"], ans: 1 },
+            { q: "221. Which gas is known as laughing gas?", opts: ["A. Carbon monoxide", "B. Nitrous oxide", "C. Sulfur dioxide", "D. Methane"], ans: 1 },
+            { q: "222. What is the main type of bond in table salt?", opts: ["A. Covalent bond", "B. Ionic bond", "C. Metallic bond", "D. Hydrogen bond"], ans: 1 },
+            { q: "223. Which bird is famous for its colorful tail fan?", opts: ["A. Flamingo", "B. Peacock", "C. Swan", "D. Parrot"], ans: 1 },
+            { q: "224. What is the freezing point of water in Kelvin?", opts: ["A. 0 K", "B. 100 K", "C. 273.15 K", "D. 373.15 K"], ans: 2 },
+            { q: "225. Which element is the primary component of semiconductors?", opts: ["A. Carbon", "B. Silicon", "C. Germanium", "D. Gallium"], ans: 1 },
+            { q: "226. What is the main function of red blood cells?", opts: ["A. Transport oxygen", "B. Fight infection", "C. Clot blood", "D. Produce antibodies"], ans: 0 },
+            { q: "227. Which planet has the largest moon in the solar system?", opts: ["A. Saturn", "B. Jupiter", "C. Neptune", "D. Uranus"], ans: 1 },
+            { q: "228. What is the study of cells called?", opts: ["A. Histology", "B. Cytology", "C. Genetics", "D. Anatomy"], ans: 1 },
+            { q: "229. Which metal is commonly used to galvanize iron?", opts: ["A. Zinc", "B. Tin", "C. Copper", "D. Nickel"], ans: 0 },
+            { q: "230. What is the name of the galaxy closest to the Milky Way?", opts: ["A. Sombrero", "B. Andromeda", "C. Triangulum", "D. Large Magellanic Cloud"], ans: 1 },
+            { q: "231. Which animal is known for its slow movement and hanging from trees?", opts: ["A. Koala", "B. Sloth", "C. Opossum", "D. Lemur"], ans: 1 },
+            { q: "232. What is the chemical formula for water?", opts: ["A. CO2", "B. H2O", "C. O2", "D. NaCl"], ans: 1 },
+            { q: "233. Which gland in the human body is known as the master gland?", opts: ["A. Thyroid", "B. Pituitary", "C. Adrenal", "D. Pancreas"], ans: 1 },
+            { q: "234. What is the unit of radioactive decay?", opts: ["A. Sievert", "B. Becquerel", "C. Gray", "D. Curie"], ans: 1 },
+            { q: "235. Which insect is responsible for silk production?", opts: ["A. Silkworm moth", "B. Honeybee", "C. Spider", "D. Beetle"], ans: 0 },
+            { q: "236. What is the primary mineral in bone tissue?", opts: ["A. Hydroxyapatite", "B. Quartz", "C. Hematite", "D. Feldspar"], ans: 0 },
+            { q: "237. Which planet has the most extreme temperature fluctuations?", opts: ["A. Mercury", "B. Mars", "C. Venus", "D. Pluto"], ans: 0 },
+            { q: "238. What is the study of heredity and variation called?", opts: ["A. Ecology", "B. Genetics", "C. Evolution", "D. Cytology"], ans: 1 },
+            { q: "239. Which chemical element has the symbol 'Au'?", opts: ["A. Silver", "B. Gold", "C. Argon", "D. Arsenic"], ans: 1 },
+            { q: "240. What is the highest layer of Earth's atmosphere?", opts: ["A. Mesosphere", "B. Thermosphere", "C. Exosphere", "D. Stratosphere"], ans: 2 },
+            { q: "241. Which animal group has a backbone?", opts: ["A. Invertebrates", "B. Vertebrates", "C. Arthropods", "D. Mollusks"], ans: 1 },
+            { q: "242. What is the main gas found in stellar nurseries?", opts: ["A. Oxygen", "B. Hydrogen", "C. Nitrogen", "D. Carbon dioxide"], ans: 1 },
+            { q: "243. Which plant organelle contains chlorophyll?", opts: ["A. Mitochondrion", "B. Chloroplast", "C. Ribosome", "D. Nucleus"], ans: 1 },
+            { q: "244. What is the study of oceans called?", opts: ["A. Hydrology", "B. Oceanography", "C. Limnology", "D. Meteorology"], ans: 1 },
+            { q: "245. Which planet is famous for its icy rings and large moon Titan?", opts: ["A. Jupiter", "B. Saturn", "C. Uranus", "D. Neptune"], ans: 1 },
+            { q: "246. What is the chemical formula for table salt?", opts: ["A. KCl", "B. NaCl", "C. NaOH", "D. HCl"], ans: 1 },
+            { q: "247. Which animal is known as the king of beasts?", opts: ["A. Tiger", "B. Lion", "C. Elephant", "D. Leopard"], ans: 1 },
+            { q: "248. What is the primary source of ultraviolet light for Earth?", opts: ["A. The Sun", "B. Lightning", "C. Stars", "D. Fire"], ans: 0 },
+            { q: "249. Which human organ is primarily responsible for balance and coordination?", opts: ["A. Cerebrum", "B. Cerebellum", "C. Brainstem", "D. Hypothalamus"], ans: 1 },
+            { q: "250. What is the final question of this comprehensive science quiz?", opts: ["A. Yes", "B. No", "C. Science is amazing!", "D. All of the above"], ans: 2 }
         ],
-        "💻 Informatics (Sample)": [
+        "💻 Informatics": [
             { q: "1. What does CPU stand for?", opts: ["A. Central Processing Unit", "B. Computer Personal Unit", "C. Central Program User", "D. Computer Power Unit"], ans: 0 },
             { q: "2. How many bits are in one byte?", opts: ["A. 4", "B. 8", "C. 16", "D. 32"], ans: 1 },
             { q: "3. Which device is used for typing text?", opts: ["A. Monitor", "B. Printer", "C. Keyboard", "D. Speaker"], ans: 2 },
@@ -256,34 +460,24 @@
         ]
     };
 
-    // Uzupełnienie bazy Nature & Science do dokładnie 250 pytań
-    const extraScienceTopics = [
-        { q: "What is the powerhouse of the cell?", opts: ["A. Nucleus", "B. Mitochondrion", "C. Ribosome", "D. Golgi apparatus"], ans: 1 },
-        { q: "What molecule carries genetic instructions in living organisms?", opts: ["A. RNA", "B. DNA", "C. Protein", "D. Lipid"], ans: 1 },
-        { q: "What is the pH value of pure water at room temperature?", opts: ["A. 5", "B. 7", "C. 9", "D. 14"], ans: 1 },
-        { q: "Which subatomic particle has a negative charge?", opts: ["A. Proton", "B. Neutron", "C. Electron", "D. Positron"], ans: 2 },
-        { q: "What is the chemical formula for table salt?", opts: ["A. HCl", "B. NaOH", "C. NaCl", "D. KCl"], ans: 2 },
-        { q: "What is the speed of light in a vacuum approximately?", opts: ["A. 300,000 km/s", "B. 150,000 km/s", "C. 3,000 km/s", "D. 30,000 km/s"], ans: 0 },
-        { q: "Which chemical element has the symbol 'Fe'?", opts: ["A. Fluorine", "B. Iron", "C. Francium", "D. Fermium"], ans: 1 },
-        { q: "Which hormone regulates blood sugar levels in humans?", opts: ["A. Adrenaline", "B. Insulin", "C. Thyroxine", "D. Estrogen"], ans: 1 },
-        { q: "What is the unit of electrical resistance?", opts: ["A. Volt", "B. Ampere", "C. Ohm", "D. Watt"], ans: 2 },
-        { q: "What is the most abundant gas in Earth's atmosphere?", opts: ["A. Oxygen", "B. Nitrogen", "C. Carbon dioxide", "D. Argon"], ans: 1 }
-    ];
-
-    for (let i = 51; i <= 250; i++) {
-        const sample = extraScienceTopics[(i - 51) % extraScienceTopics.length];
-        BAZA_KAT["🌿 Nature & Science (250 Questions)"].push({
-            q: `${i}. ${sample.q}`,
-            opts: sample.opts,
-            ans: sample.ans
-        });
-    }
-
     let currentPlayer = null;
     let selectedCategory = "";
     let currentQuestionIndex = 0;
     let score = 0;
     let answered = false;
+
+    // Automatyczne logowanie po odświeżeniu strony
+    window.onload = function() {
+        const savedNick = localStorage.getItem("quiz_current_user");
+        if (savedNick) {
+            const players = getPlayers();
+            const found = players.find(p => p.nick.toLowerCase() === savedNick.toLowerCase());
+            if (found) {
+                currentPlayer = found;
+                showMenu();
+            }
+        }
+    };
 
     function getPlayers() {
         return JSON.parse(localStorage.getItem("quiz_players") || "[]");
@@ -318,12 +512,14 @@
             savePlayers(players);
         }
 
+        localStorage.setItem("quiz_current_user", currentPlayer.nick);
         errorDiv.textContent = "";
         showMenu();
     }
 
     function logout() {
         currentPlayer = null;
+        localStorage.removeItem("quiz_current_user");
         document.getElementById("nick").value = "";
         document.getElementById("email").value = "";
         switchScreen("screen-login");
@@ -345,7 +541,12 @@
             let savedText = "";
             if (currentPlayer.results && currentPlayer.results[catName]) {
                 const res = currentPlayer.results[catName];
-                savedText = ` (Saved: ${res.score}/${res.total})`;
+                const qNum = res.questionIndex || 0;
+                if (qNum >= res.total) {
+                    savedText = ` (Completed: ${res.score}/${res.total} - Click to restart)`;
+                } else {
+                    savedText = ` (In progress: Q${qNum + 1}/${res.total}, Score: ${res.score})`;
+                }
             }
             const btn = document.createElement("button");
             btn.className = "btn";
@@ -357,8 +558,17 @@
 
     function startQuiz(catName) {
         selectedCategory = catName;
-        currentQuestionIndex = 0;
-        score = 0;
+        const savedData = currentPlayer.results ? currentPlayer.results[catName] : null;
+        const total = BAZA_KAT[catName].length;
+
+        if (savedData && savedData.questionIndex !== undefined && savedData.questionIndex < total) {
+            currentQuestionIndex = savedData.questionIndex;
+            score = savedData.score;
+        } else {
+            currentQuestionIndex = 0;
+            score = 0;
+        }
+
         switchScreen("screen-quiz");
         renderQuestion();
     }
@@ -410,7 +620,7 @@
             score++;
         }
 
-        saveProgress();
+        saveProgress(currentQuestionIndex + 1);
 
         setTimeout(() => {
             currentQuestionIndex++;
@@ -418,9 +628,13 @@
         }, 1000);
     }
 
-    function saveProgress() {
+    function saveProgress(nextIndex = currentQuestionIndex) {
         const total = BAZA_KAT[selectedCategory].length;
-        currentPlayer.results[selectedCategory] = { score: score, total: total };
+        currentPlayer.results[selectedCategory] = { 
+            score: score, 
+            total: total,
+            questionIndex: nextIndex 
+        };
         
         let players = getPlayers();
         const index = players.findIndex(p => p.nick.toLowerCase() === currentPlayer.nick.toLowerCase());
@@ -431,9 +645,9 @@
     }
 
     function finishQuiz() {
-        saveProgress();
-        switchScreen("screen-result");
         const total = BAZA_KAT[selectedCategory].length;
+        saveProgress(total);
+        switchScreen("screen-result");
         const percent = Math.round((score / total) * 100);
         document.getElementById("final-score").textContent = `Your final score: ${score} / ${total} (${percent}%)`;
     }
@@ -441,3 +655,4 @@
 
 </body>
 </html>
+
