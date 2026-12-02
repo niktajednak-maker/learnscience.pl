@@ -95,6 +95,26 @@
             background-color: #45a049;
             color: white;
         }
+        .btn-lifeline {
+            background-color: #ff9900;
+            border-color: #ff9900;
+            color: #1e1e2f;
+            max-width: 250px;
+            padding: 10px 20px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        .btn-lifeline:hover:not(:disabled) {
+            background-color: #ffaa33;
+            color: #1e1e2f;
+            border-color: #ffaa33;
+        }
+        .btn-lifeline:disabled {
+            background-color: #444444;
+            border-color: #555555;
+            color: #888888;
+            cursor: not-allowed;
+        }
         .btn-back {
             position: absolute;
             top: 15px;
@@ -180,6 +200,10 @@
         <button class="btn-back" onclick="showMenu()">⬅ Back to Categories</button>
         <h2 id="quiz-category-title"></h2>
         <div id="quiz-progress" class="subtitle"></div>
+        
+        <!-- Przycisk koła ratunkowego 50/50 -->
+        <button id="lifeline-btn" class="btn btn-lifeline" onclick="useLifeline()">💡 Lifeline 50/50</button>
+
         <div id="quiz-question" class="question-text"></div>
         <div id="quiz-options"></div>
     </div>
@@ -193,7 +217,6 @@
 </div>
 
 <script>
-    // Pełna baza 250 pytań zapisana sztywno w tablicy
     const BAZA_KAT = {
         "🌿 Nature & Science (250 Questions)": [
             { q: "1. What process do plants use to produce food using sunlight?", opts: ["A. Respiration", "B. Photosynthesis", "C. Transpiration", "D. Fermentation"], ans: 1 },
@@ -246,7 +269,6 @@
             { q: "48. Which layer of the Earth is directly beneath the crust?", opts: ["A. Inner core", "B. Outer core", "C. Mantle", "D. Atmosphere"], ans: 2 },
             { q: "49. What is the main function of red blood cells?", opts: ["A. Fight disease", "B. Carry oxygen", "C. Clot blood", "D. Digest food"], ans: 1 },
             { q: "50. Which animal group has feathers?", opts: ["A. Mammals", "B. Reptiles", "C. Birds", "D. Amphibians"], ans: 2 },
-            // Generowane sztywne wpisy od 51 do 250 w celu zapewnienia równej listy
             { q: "51. What is the powerhouse of the cell?", opts: ["A. Nucleus", "B. Mitochondrion", "C. Ribosome", "D. Golgi apparatus"], ans: 1 },
             { q: "52. What molecule carries genetic instructions in living organisms?", opts: ["A. RNA", "B. DNA", "C. Protein", "D. Lipid"], ans: 1 },
             { q: "53. What is the pH value of pure water at room temperature?", opts: ["A. 5", "B. 7", "C. 9", "D. 14"], ans: 1 },
@@ -297,7 +319,6 @@
             { q: "98. What do you call a scientist who studies fossils?", opts: ["A. Biologist", "B. Paleontologist", "C. Geologist", "D. Chemist"], ans: 1 },
             { q: "99. Which planet is famous for its large system of rings?", opts: ["A. Saturn", "B. Mars", "C. Venus", "D. Mercury"], ans: 0 },
             { q: "100. What is the melting point of ice in Fahrenheit?", opts: ["A. 0°F", "B. 32°F", "C. 100°F", "D. 212°F"], ans: 1 },
-            // Kontynuacja pytań (101-250)
             { q: "101. Which vitamin helps prevent night blindness?", opts: ["A. Vitamin A", "B. Vitamin C", "C. Vitamin D", "D. Vitamin E"], ans: 0 },
             { q: "102. What is the main gas in natural gas?", opts: ["A. Propane", "B. Methane", "C. Ethane", "D. Butane"], ans: 1 },
             { q: "103. Which animal has a blue heart?", opts: ["A. Blue Whale", "B. Octopus", "C. Squid", "D. Shark"], ans: 0 },
@@ -348,7 +369,6 @@
             { q: "148. What is the freezing point of water in Fahrenheit?", opts: ["A. 0°F", "B. 32°F", "C. 100°F", "D. 212°F"], ans: 1 },
             { q: "149. Which animal is known for building complex dams?", opts: ["A. Beaver", "B. Otter", "C. Muskrat", "D. Platypus"], ans: 0 },
             { q: "150. What force keeps planets in orbit around the Sun?", opts: ["A. Magnetism", "B. Gravity", "C. Friction", "D. Centrifugal force"], ans: 1 },
-            // Kolejna partia pytań (151-250)
             { q: "151. Which organ helps filter waste from the blood?", opts: ["A. Lungs", "B. Kidneys", "C. Heart", "D. Stomach"], ans: 1 },
             { q: "152. What is the main gas in Earth's inner core?", opts: ["A. Oxygen", "B. Iron and Nickel", "C. Hydrogen", "D. Nitrogen"], ans: 1 },
             { q: "153. Which reptile is capable of changing color rapidly?", opts: ["A. Iguana", "B. Chameleon", "C. Gecko", "D. Monitor lizard"], ans: 1 },
@@ -399,7 +419,6 @@
             { q: "198. Which layer of the Earth is liquid?", opts: ["A. Inner core", "B. Outer core", "C. Mantle", "D. Crust"], ans: 1 },
             { q: "199. What is the process by which a star explodes called?", opts: ["A. Supernova", "B. Nebula", "C. Pulsar", "D. Quasar"], ans: 0 },
             { q: "200. Which element has the chemical symbol 'Hg'?", opts: ["A. Silver", "B. Mercury", "C. Gold", "D. Lead"], ans: 1 },
-            // Ostatnia pula pytań (201-250)
             { q: "201. What is the main source of energy for weather on Earth?", opts: ["A. The Moon", "B. The Sun", "C. Ocean currents", "D. Earth's core"], ans: 1 },
             { q: "202. Which vitamin is synthesized by skin exposure to UV light?", opts: ["A. Vitamin A", "B. Vitamin C", "C. Vitamin D", "D. Vitamin K"], ans: 2 },
             { q: "203. What type of animal is a turtle?", opts: ["A. Amphibian", "B. Reptile", "C. Mammal", "D. Fish"], ans: 1 },
@@ -465,8 +484,8 @@
     let currentQuestionIndex = 0;
     let score = 0;
     let answered = false;
+    let lifelineUsed = false; // Zmienna śledząca czy koło zostało użyte w bieżącej sesji quizu
 
-    // Automatyczne logowanie po odświeżeniu strony
     window.onload = function() {
         const savedNick = localStorage.getItem("quiz_current_user");
         if (savedNick) {
@@ -558,6 +577,7 @@
 
     function startQuiz(catName) {
         selectedCategory = catName;
+        lifelineUsed = false; // Reset koła ratunkowego dla nowej/wznowionej gry
         const savedData = currentPlayer.results ? currentPlayer.results[catName] : null;
         const total = BAZA_KAT[catName].length;
 
@@ -582,6 +602,16 @@
             return;
         }
 
+        // Konfiguracja przycisku koła ratunkowego
+        const lifelineBtn = document.getElementById("lifeline-btn");
+        if (lifelineUsed) {
+            lifelineBtn.disabled = true;
+            lifelineBtn.textContent = "💡 Lifeline Used";
+        } else {
+            lifelineBtn.disabled = false;
+            lifelineBtn.textContent = "💡 Lifeline 50/50";
+        }
+
         const qObj = questions[currentQuestionIndex];
         document.getElementById("quiz-category-title").textContent = `Category: ${selectedCategory}`;
         document.getElementById("quiz-progress").textContent = `Question ${currentQuestionIndex + 1} / ${questions.length}`;
@@ -599,6 +629,38 @@
         });
     }
 
+    // Funkcja koła ratunkowego 50/50
+    function useLifeline() {
+        if (lifelineUsed || answered) return;
+        lifelineUsed = true;
+
+        const lifelineBtn = document.getElementById("lifeline-btn");
+        lifelineBtn.disabled = true;
+        lifelineBtn.textContent = "💡 Lifeline Used";
+
+        const questions = BAZA_KAT[selectedCategory];
+        const qObj = questions[currentQuestionIndex];
+        const allBtns = document.querySelectorAll("#quiz-options .btn");
+
+        // Znajdź błędne odpowiedzi
+        let wrongIndices = [];
+        allBtns.forEach((btn, idx) => {
+            if (idx !== qObj.ans) {
+                wrongIndices.push(idx);
+            }
+        });
+
+        // Pomieszaj błędne odpowiedzi i zostaw tylko jedną do ukrycia (ukrywamy 2 z 3)
+        wrongIndices.sort(() => Math.random() - 0.5);
+        let hiddenCount = 0;
+        wrongIndices.forEach(idx => {
+            if (hiddenCount < 2) {
+                allBtns[idx].style.display = "none";
+                hiddenCount++;
+            }
+        });
+    }
+
     function checkAnswer(selectedIndex, clickedBtn) {
         if (answered) return;
         answered = true;
@@ -609,6 +671,7 @@
 
         allBtns.forEach((btn, idx) => {
             btn.disabled = true;
+            btn.style.display = "block"; // Przywróć widoczność przycisków ukrytych przez 50/50
             if (idx === qObj.ans) {
                 btn.classList.add("correct");
             } else if (idx === selectedIndex) {
